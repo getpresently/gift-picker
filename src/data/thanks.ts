@@ -30,7 +30,7 @@ export const THANKS_INTRO =
   "Every gift on GiftPicker is picked by hand, and some of our favorites started on someone else's list. These are the people whose recommendations led us to them, and the gifts each one inspired.";
 
 /** Shown under the page title; update it when a source is added. */
-export const THANKS_UPDATED = "2026-11-26";
+export const THANKS_UPDATED = "2026-11-29";
 
 export const THANKS: ThanksSource[] = [
   {
@@ -70,6 +70,11 @@ export const THANKS: ThanksSource[] = [
     by: "Anthony Hobday",
     note: "His [list of short design books](https://web.archive.org/web/20260304000632/https://www.anthonyhobday.com/blog/20230101.html) recommends Dieter Rams's Less but Better, which led us to the complete catalogue of Rams's work.",
     gifts: [{ id: "r1103", label: "Dieter Rams: The Complete Works" }],
+  },
+  {
+    by: "Joanna Goddard",
+    note: "[Gift Guide #1](https://cupofjo.com/2026/11/09/best-gifts-for-kids-teenagers-2026/) of Cup of Jo's 2026 holiday series, for kids and teenagers, led us to a Wi-Fi landline for kids.",
+    gifts: [{ id: "r1282", label: "Tin Can kids' landline" }],
   },
   {
     by: "Jamie Grimstad Huth",
