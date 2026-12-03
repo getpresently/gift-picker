@@ -237,7 +237,7 @@ const HIDE_INTERESTS_FOR_AGE: Record<string, Set<string>> = {
 // shopper's own wording still shows on the results page; only scoring
 // treats it as the built-in occasion. Anything unmatched stays "other".
 const TYPED_OCCASION_ALIASES: { code: string; pattern: RegExp }[] = [
-  { code: "holi", pattern: /\b(christmas|xmas|x-mas|c?hanukk?ah|kwanzaa|diwali|eid|lunar new year|holidays?|secret santa)\b/i },
+  { code: "holi", pattern: /\b(christmas|xmas|x-mas|c?hanukk?ah|kwanzaa|diwali|eid|lunar new year|holidays?|secret santa|weihnachten|navidad|no[eë]l|natale|kerst(mis)?)\b/i },
   // Hidden occasions: no quiz tile, only reached by typing them (see
   // HIDDEN_OCCASIONS in gifts.ts). Farewell comes before New Job so
   // "leaving my job" or "lost his job" never reads as a congratulations.

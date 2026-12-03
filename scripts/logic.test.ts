@@ -414,7 +414,7 @@ test("Wedding shows only Wedding-tagged gifts, typed or picked", () => {
 test("typed occasions map to the built-in ones, most specific first", () => {
   const cases: [string, string | null][] = [
     ["wedding", "wed"], ["Bridal shower", "wed"], ["engagement party", "wed"], ["our wedding anniversary", "anni"],
-    ["Valentine's Day", "anni"], ["Mother's Day", "appreciate"], ["fathers day", "appreciate"], ["job well done", "appreciate"],
+    ["Valentine's Day", "anni"], ["Weihnachten", "holi"], ["Navidad", "holi"], ["Mother's Day", "appreciate"], ["fathers day", "appreciate"], ["job well done", "appreciate"],
     ["work anniversary", "appreciate"], ["baby shower", "baby"], ["got a promotion", "newjob"], ["graduation", null],
   ];
   for (const [t, code] of cases) assert.equal(typedOccasionCode(t), code, t);
