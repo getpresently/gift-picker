@@ -263,7 +263,256 @@ const ALL_POSTS: Post[] = [
     cta: "Not sure which one fits? The quiz asks a few quick questions about them, then suggests gifts from our catalog.",
   },
 
+  {
+    slug: "last-minute-amazon-gifts",
+    title: "Last-minute Amazon gifts that still feel thoughtful",
+    metaTitle: "Best last-minute Amazon gifts for Christmas · GiftPicker",
+    description:
+      "Last-minute Amazon gifts that still feel thoughtful, for cooks, coffee lovers, readers, music fans, kids, and dog people, plus how to check delivery dates.",
+    related: ["last-minute-gifts-by-email", "stocking-stuffers-for-adults", "holiday-gifts-for-kids-by-age"],
+    published: "2026-12-06",
+    hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A woman in a cozy sweater tying a ribbon on a red and white striped present, with a Christmas tree behind her" },
+    intro: [
+      "Amazon is where a lot of us end up when the shopping list is long and the days before the holidays are running out. Between the phone chargers and the novelty socks, though, finding something special can take a while.",
+      "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a classic coffeemaker to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
+    ],
+    body: [
+      { kind: "h2", text: "For the home cook" },
+      {
+        kind: "p",
+        text: "Pick something they'll reach for every time they cook, whether it's a weeknight dinner or the big holiday meal.",
+      },
+      {
+        kind: "p",
+        text: "If your friend finishes every salad with a drizzle of something good, Acetaia Leonardi's [La Corte balsamic](gift:r521) is aged five years in barrels at a Modena estate founded in 1871 and comes in a wooden box with a hand-blown glass cruet. For whoever roasts the holiday turkey, the [MEATER Pro](gift:r373) is a wireless thermometer probe that sends the temperature to the MEATER app on their phone, so nobody has to keep opening the oven. Anyone who dreams of cooking in Italy will love [The Silver Spoon](gift:r1107), the English edition of Italy's classic home cookbook, with more than 2,000 traditional recipes.",
+      },
+      { kind: "gifts", ids: ["r521", "r373", "r1107"] },
 
+      { kind: "h2", text: "For someone who can't start the day without coffee" },
+      {
+        kind: "p",
+        text: "A good brewer gets used every single morning, which makes it an easy pick for a coffee lover.",
+      },
+      {
+        kind: "p",
+        text: "For the design lover who takes pour-over seriously, the [Chemex](gift:r1011) is the hourglass glass coffeemaker Peter Schlumbohm designed in 1941, and it's in MoMA's design collection. If they won't go camping without real coffee, the [AeroPress Go](gift:r685) packs its press, scoop, stirrer, and filters into its own mug and brews a smooth cup in about two minutes.",
+      },
+      { kind: "gifts", ids: ["r1011", "r685"] },
+
+      { kind: "h2", text: "For the reader" },
+      {
+        kind: "p",
+        text: "A book worth keeping on the shelf, or an easier way to read in bed, will get plenty of use over the winter.",
+      },
+      {
+        kind: "p",
+        text: "For the bookworm who reads long after the lights go out, the [Kindle Paperwhite](gift:r527) has a glare-free screen with adjustable warm light and a battery that lasts up to 12 weeks. Nature lovers will treasure the special edition of [Braiding Sweetgrass](gift:r968), which binds Robin Wall Kimmerer's essays on plants and gratitude in stamped linen with color illustrations. And if a friend is in the middle of a creative project, Rick Rubin's [The Creative Act](gift:r965) is a bestseller of short chapters on paying attention, getting started, and finishing.",
+      },
+      { kind: "gifts", ids: ["r527", "r968", "r965"] },
+
+      { kind: "h2", text: "For the music fan" },
+      {
+        kind: "p",
+        text: "These cover the new turntable owner, the bedroom producer, and whoever brings the playlist to every party.",
+      },
+      {
+        kind: "p",
+        text: "For the friend who just got a record player, Fleetwood Mac's [Rumours on vinyl](gift:r1042) has “Dreams,” “Go Your Own Way,” and “Don't Stop,” and it's still one of the best-selling vinyl albums in the US almost 50 years after it came out. For someone making music in a bedroom studio, Audio-Technica's [ATH-M40x headphones](gift:r512) have the flat, detailed sound musicians use for recording and mixing. Whoever always brings the playlist will get plenty of use from the [Bose SoundLink Flex](gift:r590), a compact, water-resistant speaker that can pair with a second one for stereo.",
+      },
+      { kind: "gifts", ids: ["r1042", "r512", "r590"] },
+
+      { kind: "h2", text: "For someone who could use more sleep" },
+      {
+        kind: "p",
+        text: "These three make bedtime a little nicer, and they get used every single night.",
+      },
+      {
+        kind: "p",
+        text: "For the friend who swears by their beauty sleep, Slip's [silk pillowcase](gift:r265) has an envelope closure and goes right in the washing machine. A light sleeper will appreciate the [Nodpod weighted sleep mask](gift:r1220), which rests gentle pressure on the eyes without a strap and blocks out the light. And if they hit snooze five times every morning, the [Hatch Restore 3](gift:r538) is a sunrise alarm, sound machine, and reading light in one, set up through the Hatch app.",
+      },
+      { kind: "gifts", ids: ["r265", "r1220", "r538"] },
+
+      { kind: "h2", text: "For the outdoorsy one" },
+      {
+        kind: "p",
+        text: "Gear that makes a campsite or a backyard a little cozier suits anyone who's happiest outside.",
+      },
+      {
+        kind: "p",
+        text: "Couples who love a lazy afternoon in the park can share the [ENO DoubleNest hammock](gift:r583), which fits two and stuffs into its own attached sack. The tree straps are sold separately, so add a set to your cart. For the friend who stays up talking by the campfire, the Barebones [Forest Lantern](gift:r536) is a rechargeable LED lantern with a vintage look that works just as well on the patio.",
+      },
+      { kind: "gifts", ids: ["r583", "r536"] },
+
+      { kind: "h2", text: "For someone who deserves a treat" },
+      {
+        kind: "p",
+        text: "Each of these turns an everyday routine, like washing up or painting their nails, into something to look forward to.",
+      },
+      {
+        kind: "p",
+        text: "For the friend whose nails are always done, Olive & June's [Mani System](gift:r436) is a complete at-home manicure kit with polish, a top coat, the Poppy handle that steadies the brush, and the tools to finish the job. Claus Porto's [nine mini soaps](gift:r1257) suit the host with the prettiest guest bathroom, and each one comes in its own colorful illustrated wrapper from the Portuguese soap house. And for anyone whose lips crack every winter, LANEIGE's [Lip Sleeping Mask](gift:r979) is a thick overnight balm that leaves lips soft by morning.",
+      },
+      { kind: "gifts", ids: ["r436", "r1257", "r979"] },
+
+      { kind: "h2", text: "For the kids on your list" },
+      {
+        kind: "p",
+        text: "Here are three that kids will still be playing with in February, from preschool age up. Our guide to [holiday gifts for kids](/blog/holiday-gifts-for-kids-by-age) has more ideas sorted by age.",
+      },
+      {
+        kind: "p",
+        text: "For the preschooler who loves a good story, [Storytime Chess](gift:r283) teaches the game through characters like King Shakey, who's afraid of bees, trees, and even his own knees, so kids as young as 3 learn how each piece moves. Kids 8 and up who love a loud game night will have a blast with [King of Tokyo](gift:r783), Richard Garfield's monster dice game for 2 to 6 players, where each round takes about 30 minutes. And for the young stargazer, Celestron's [FirstScope Moon telescope](gift:r718) works straight out of the box and comes wrapped in a Moon map that points out 10 features to find, like the craters Tycho and Copernicus. It even shows Saturn's rings!",
+      },
+      { kind: "gifts", ids: ["r283", "r783", "r718"] },
+
+      { kind: "h2", text: "For the dog lover (and the dog)" },
+      {
+        kind: "p",
+        text: "The first one makes daily walks nicer for the owner, and the second keeps the dog busy while everyone's out.",
+      },
+      {
+        kind: "p",
+        text: "For the friend whose dog is basically their child, Wild One's [Walk Kit](gift:r315) matches a waterproof collar, a dirt-resistant leash, and a poop bag carrier in the same color. If the pup gets bored when everyone leaves for the day, West Paw's [Toppl](gift:r882) is a treat puzzle made in the USA that can be filled with kibble or yogurt and frozen for a longer challenge.",
+      },
+      { kind: "gifts", ids: ["r315", "r882"] },
+
+      { kind: "h2", text: "Before you check out" },
+      {
+        kind: "list",
+        items: [
+          "Check the delivery date on each listing before you order, and if you have Prime, look for the Prime badge, since not every listing ships with it. Stock and shipping times change quickly in the last weeks before Christmas.",
+          "Look at who's selling it. When a product is sold by the brand or by Amazon itself, you're less likely to end up with a knockoff.",
+          "If you won't see them in person, ship it straight to their door and add a gift message so they know who it's from.",
+          "If it's truly the last minute, our guide to [gifts that don't need shipping](/blog/last-minute-gifts-by-email) has ideas that arrive by email in minutes.",
+        ],
+      },
+    ],
+    cta: "Want more ideas from Amazon? Take the quiz, then tap Edit answers on your results and switch on Amazon only.",
+  },
+
+  {
+    slug: "gifts-for-grandparents",
+    title: "Gifts for grandparents who have everything",
+    metaTitle: "Gifts for grandparents who have everything · GiftPicker",
+    description:
+      "Christmas and birthday gift ideas for grandparents who have everything, from digital photo frames and birthday books to pasta classes and bird feeders.",
+    related: ["gifts-for-mom-and-dad-from-morning-to-night", "last-minute-gifts-by-email", "gifts-for-men-who-say-they-dont-need-anything"],
+    published: "2026-12-07",
+    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandfather in an armchair by the Christmas tree with his granddaughter and his grandson, who holds a wrapped present" },
+    intro: [
+      "Most grandparents will tell you they don't need a thing, and they mean it! What they love is anything that brings the family closer, whether that's a new photo of the grandkids or a phone call that turns into an afternoon of cooking together.",
+      "Below are ideas for grandparents who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few things the grandkids can make themselves.",
+    ],
+    body: [
+      {
+        kind: "p",
+        text: "A grandparent gift doesn't need to be expensive. If the whole family wants to chip in, our guide to [gifts for Mom and Dad](/blog/gifts-for-mom-and-dad-from-morning-to-night) explains how to turn it into one family gift. If you're ordering anything personalized, check the maker's holiday order deadline first, since custom pieces take longer to make and ship.",
+      },
+
+      { kind: "h2", text: "For grandparents who live far away" },
+      {
+        kind: "p",
+        text: "These two let them feel close to you every day, wherever you live.",
+      },
+      {
+        kind: "p",
+        text: "For the grandparent who misses everyone between visits, Uncommon Goods' [Long Distance Friendship Lamps](gift:r173) come as a pair: when you touch yours, theirs lights up with the same glow, wherever it is. Each lamp connects to home Wi-Fi, so plan to set theirs up on your next visit. For grandparents who love showing off pictures of the grandkids, the [Aura Carver digital frame](gift:r93) shows new photos as soon as anyone in the family sends them from a phone, so a first lost tooth can be on their side table by dinner. You can add the first photos in the Aura app before you wrap it.",
+      },
+      { kind: "gifts", ids: ["r173", "r93"] },
+
+      { kind: "h2", text: "For the one who keeps every family photo" },
+      {
+        kind: "p",
+        text: "If every shelf in their house has a family photo on it, help them show off the favorites properly.",
+      },
+      {
+        kind: "p",
+        text: "For the grandparent who still keeps a calendar on the desk, Artifact Uprising's [brass easel photo calendar](gift:r493) prints twelve of your family photos on thick card stock, one for every month. For the one whose fridge is covered in crayon art, photograph the grandkids' latest masterpiece and have Printique print it on a [glass panel](gift:r1265) with a stand, so it can sit on a shelf like a real piece of art.",
+      },
+      { kind: "gifts", ids: ["r493", "r1265"] },
+
+      { kind: "h2", text: "For the family storyteller" },
+      {
+        kind: "p",
+        text: "Every family has someone who remembers how everything happened, and these three get them talking.",
+      },
+      {
+        kind: "p",
+        text: "For the grandparent who loves to tell you what life was like when they were young, the [New York Times Custom Birthday Book](gift:r729) collects the front page from their birthday in every year since they were born, bound with their name stamped on the cover. If they've lived in a few places or traveled a lot, a [push pin travel map](gift:r357) comes with 1,000 pins in 10 colors, and the grandkids can help mark each place while hearing the story behind it. And for a smaller gift, [Letters to My Grandchild](gift:r876) is a book of 12 fold-and-seal letters with prompts, which they fill in now and date for a grandchild to open years from now.",
+      },
+      { kind: "gifts", ids: ["r729", "r357", "r876"] },
+
+      { kind: "h2", text: "For the cook in the family" },
+      {
+        kind: "p",
+        text: "These help them pass their cooking on to the grandkids, or pick up a new dish of their own.",
+      },
+      {
+        kind: "p",
+        text: "For the grandparent who loves having a helper in the kitchen, a [Nonna Live gift card](gift:r702) pays for live virtual pasta classes taught from Italy by Italian grandmothers, and two people can cook along from their own kitchens, even if a grandkid lives across the country. For the one whose recipes everyone asks for, Uncommon Goods will etch a family recipe in the original handwriting onto a wooden [serving paddle](gift:r359), so it stays in the family. And for the cook who keeps a bottle of good oil by the stove, Flamingo Estate's [personalized olive oil](gift:r1253) comes in a gift box with a custom label that carries your own message.",
+      },
+      { kind: "gifts", ids: ["r702", "r359", "r1253"] },
+
+      { kind: "h2", text: "For quiet evenings at home" },
+      {
+        kind: "p",
+        text: "These are for the grandparent who wants to put their feet up once the grandkids go home.",
+      },
+      {
+        kind: "p",
+        text: "For the one who always has the radio on, Tivoli Audio's [Model One BT](gift:r754) is Henry Kloss's classic wooden table radio, with three simple knobs and a strong AM and FM tuner, plus Bluetooth so the grandkids can play them a new song from a phone. For the one who's always cold, Bearaby's [Cotton Napper](gift:r614) is a chunky knit weighted blanket made from 100 percent cotton. It comes in weights from 10 to 25 pounds, and for most grandparents the 10-pound size is the one to pick, since it's easy to lift and carry from the couch to the bed.",
+      },
+      { kind: "gifts", ids: ["r754", "r614"] },
+
+      { kind: "h2", text: "For the one who watches the birds out the window" },
+      {
+        kind: "p",
+        text: "Plenty of grandparents know every bird that visits the backyard by name, and these help them see even more.",
+      },
+      {
+        kind: "p",
+        text: "For the backyard birder who already loves their gadgets, the [Birdbuddy smart feeder](gift:r567) has a solar roof and a camera that photographs each visitor and names the species in a phone app. It runs on home Wi-Fi, so set it up together on a visit. Uncommon Goods' [hanging hummingbird feeder](gift:r143) is the no-tech pick for a grandparent with a porch or patio, with three handblown glass carafes and a basket underneath for a flowering plant. And if they're just getting into birding, the Cornell Lab's [Joy of Birdwatching course](gift:r1024) is eight self-paced online lessons on finding and identifying the birds nearby, which they can come back to anytime.",
+      },
+      { kind: "gifts", ids: ["r567", "r143", "r1024"] },
+
+      { kind: "h2", text: "For the sports fan" },
+      {
+        kind: "p",
+        text: "If they still talk about a game they saw decades ago, take them to another one.",
+      },
+      {
+        kind: "p",
+        text: "For the grandparent who never misses a game on TV, [StubHub tickets](gift:r1073) to a basketball or hockey game make a great outing for the two of you, or you can buy seats for a baseball game next spring. If they played catch with every grandkid in the backyard, a [personalized Louisville Slugger bat](gift:r1060) is engraved at the factory in Louisville with up to four lines, like their name and the grandkids' names, and it's made for display.",
+      },
+      { kind: "gifts", ids: ["r1073", "r1060"] },
+
+      { kind: "h2", text: "Gifts the grandkids can make" },
+      {
+        kind: "p",
+        text: "Grandparents tend to keep the handmade gifts for years, on the fridge or in a drawer of keepsakes. Here are a few that don't take long:",
+      },
+      {
+        kind: "list",
+        items: [
+          "A calendar made from the kids' drawings, so a new masterpiece goes up every month.",
+          "A family tree drawn by the grandkids, with a photo or a doodle of each person on it.",
+          "A little cookbook of Grandma's or Grandpa's best recipes, typed up by the older kids and illustrated by the younger ones.",
+          "A handwritten letter or a card with a handprint, dated so it becomes a keepsake.",
+        ],
+      },
+
+      { kind: "h2", text: "A few tips for shopping for grandparents" },
+      {
+        kind: "list",
+        items: [
+          "If it plugs in or uses an app, do the setup for them, either before you wrap it or together on a visit. Load the frame with photos, download the app, and write a few simple steps on a card so they can enjoy it right away.",
+          "If you can't be there when they open it, set up a video call for that moment so you get to see their face.",
+          "If Grandpa insists he doesn't need a thing, our guide to [gifts for men who say they don't need anything](/blog/gifts-for-men-who-say-they-dont-need-anything) has plenty more ideas.",
+        ],
+      },
+    ],
+    cta: "Have a grandparent with a hobby we didn't cover? Choose Grandparent in the quiz, add what they love, and see what fits.",
+  },
 
   {
     slug: "introducing-giftswapper-secret-santa-generator",
