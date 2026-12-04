@@ -467,13 +467,13 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "For the one who watches the birds out the window" },
       {
         kind: "p",
-        text: "Plenty of grandparents know every bird that visits the backyard by name, and these give them a few new ways to enjoy it.",
+        text: "Plenty of grandparents know every bird that visits the backyard by name, and these help them see even more.",
       },
       {
         kind: "p",
-        text: "For a grandparent with a porch or patio, Uncommon Goods' [hanging hummingbird feeder](gift:r143) has three handblown glass carafes and a basket underneath for a flowering plant. If game night with the older grandkids is a tradition, [Wingspan](gift:r855) is a strategy board game about attracting birds to your wildlife preserves, with 170 illustrated bird cards and little speckled eggs, for 1 to 5 players. And if they're just getting into birding, the Cornell Lab's [Joy of Birdwatching course](gift:r1024) is eight self-paced online lessons on finding and identifying the birds nearby, which they can come back to anytime.",
+        text: "For the backyard birder who likes a gadget, Birdbuddy's [Nook Solar smart feeder](gift:r1284) has a solar roof and a 4K camera that photographs each visitor and names the species in a phone app, so they can text the grandkids a picture of every cardinal. It runs on home Wi-Fi, so set it up together on a visit. Uncommon Goods' [hanging hummingbird feeder](gift:r143) is the no-tech pick for a grandparent with a porch or patio, with three handblown glass carafes and a basket underneath for a flowering plant. And if they're just getting into birding, the Cornell Lab's [Joy of Birdwatching course](gift:r1024) is eight self-paced online lessons on finding and identifying the birds nearby, which they can come back to anytime.",
       },
-      { kind: "gifts", ids: ["r143", "r855", "r1024"] },
+      { kind: "gifts", ids: ["r1284", "r143", "r1024"] },
 
       { kind: "h2", text: "For the sports fan" },
       {
