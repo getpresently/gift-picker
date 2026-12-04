@@ -271,7 +271,7 @@ const ALL_POSTS: Post[] = [
       "Last-minute Amazon gifts that still feel thoughtful, for cooks, coffee lovers, readers, music fans, kids, and dog people, plus how to check delivery dates.",
     related: ["last-minute-gifts-by-email", "stocking-stuffers-for-adults", "holiday-gifts-for-kids-by-age"],
     published: "2026-12-06",
-    hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A woman in a cozy sweater tying a ribbon on a red and white striped present, with a Christmas tree behind her" },
+    hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A woman pushing her face through a yellow window blind to check whether her package has arrived" },
     intro: [
       "Amazon is where a lot of us end up when the shopping list is long and the days before the holidays are running out. Between the phone chargers and the novelty socks, though, finding something special can take a while.",
       "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a camping coffee press to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
@@ -398,7 +398,7 @@ const ALL_POSTS: Post[] = [
       "Gift ideas for grandparents who have everything, from digital photo frames and birthday books to a recipe paddle, bird feeders, and homemade keepsakes.",
     related: ["gifts-for-mom-and-dad-from-morning-to-night", "last-minute-gifts-by-email", "gifts-for-men-who-say-they-dont-need-anything"],
     published: "2026-12-07",
-    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandmother laughing as she knits with pink yarn while her granddaughter holds up a finished piece beside her" },
+    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandmother and her teenage granddaughter laughing together over a photo on a phone" },
     intro: [
       "Most grandparents will tell you they don't need a thing, and they mean it! What they love is anything that brings the family closer, whether that's a new photo of the grandkids or a family recipe they get to pass down.",
       "Below are ideas for grandparents who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few sentimental gifts the grandkids can make at home.",
