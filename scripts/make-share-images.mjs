@@ -67,8 +67,10 @@ const page = (title, photos) => `<!doctype html><html><head><meta charset="utf-8
 </body></html>`;
 
 // Gifts whose photo stays out of share images: r612 (The Qi flower tea) shows blooms,
-// and flowers never appear in marketing images.
-const NO_SHARE_PHOTO = new Set(["r612"]);
+// and flowers never appear in marketing images; r362 (MasterClass) is an ad banner whose
+// text gets cut off in a square tile; r620 (Claude Pro) is flat card art that reads as a
+// placeholder next to photos.
+const NO_SHARE_PHOTO = new Set(["r612", "r362", "r620"]);
 
 const only = process.argv.slice(2);
 const ogDir = path.join(root, "public/blog/og");

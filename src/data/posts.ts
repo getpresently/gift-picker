@@ -97,8 +97,6 @@ export function formatPostDate(iso: string): string {
  * here), and fails if she rejects one, so its sentence can be rewritten.
  */
 export const PENDING_GIFTS: Record<string, { name: string; presentlySource: string }> = {
-  r1208: { name: "Peanuts x Dash 75th Anniversary Mini Waffle Maker", presentlySource: "11/18/26 batch (white elephant guide)" },
-  r1211: { name: "The Far Side 2027 Off-The-Wall Day-to-Day Calendar", presentlySource: "11/18/26 batch (Secret Santa guide)" },
 };
 
 export function isPendingGift(id: string): boolean {
@@ -171,6 +169,102 @@ export function postGiftIds(post: Post): string[] {
 const REVISED = "2026-10-18";
 
 const ALL_POSTS: Post[] = [
+  {
+    slug: "last-minute-gifts-by-email",
+    title: "Last-minute gifts you can send by email",
+    metaTitle: "Last-minute digital gifts you can send by email · GiftPicker",
+    description:
+      "Last-minute Christmas and birthday gifts you can email in minutes, from theater and concert tickets to a year of puzzles, hiking maps, or AI tools.",
+    related: ["stocking-stuffers-for-adults", "gifts-for-men-who-say-they-dont-need-anything", "secret-santa-gift-ideas"],
+    published: "2026-12-05",
+    hero: { src: "/blog/hero/last-minute-gifts-by-email", alt: "A concert stage lit by hundreds of candles, with empty chairs and music stands waiting for the players" },
+    intro: [
+      "Maybe the party is tomorrow, or the package you ordered is stuck somewhere between two warehouses. There's still time to give something great, because every gift on this list can be sent by email in a few minutes.",
+      "Most of them let you pick the delivery date and write a short note, and you can print the code if you'd rather hand it over in a card. You can usually choose the amount, too. A year of a puzzle or hiking app costs about $35 to $70, and $100 or more covers theater seats or a weekend away.",
+    ],
+    body: [
+      { kind: "h2", text: "For a night at a show" },
+      {
+        kind: "p",
+        text: "Tickets give you both something to look forward to after the holidays. Shows depend on where they live, so check for a theater or venue near them before you buy.",
+      },
+      {
+        kind: "p",
+        text: "If your friend knows every word of Hamilton, a [TodayTix gift card](gift:r875) pays for Broadway and Off-Broadway seats in New York, plus shows in Chicago, Los Angeles, San Francisco, and Washington, D.C. For parents who'd love a fancy evening without the fuss, Fever's [Candlelight concert gift card](gift:r700) works at any Candlelight show in the US, where string quartets and pianists play everything from classical favorites to Taylor Swift by candlelight. And for the one who's always hunting for the next great band, a [Sofar Sounds gift card](gift:r698) pays for small concerts in living rooms, shops, and other surprising spaces in more than 400 cities. The address only arrives shortly before the show, so every concert starts with a little mystery.",
+      },
+      { kind: "gifts", ids: ["r875", "r700", "r698"] },
+
+      { kind: "h2", text: "For the record collector and the musician" },
+      {
+        kind: "p",
+        text: "Music fans already have a streaming app, so give them a way to own the albums they love or learn to play their own.",
+      },
+      {
+        kind: "p",
+        text: "For the friend with strong opinions about vinyl, a [Bandcamp gift card](gift:r878) buys albums, records, and merch straight from independent artists, and most of each sale goes to the musicians. You can email it or print it with artist-designed card art. If they've always wanted to play guitar or piano, a [Music & Arts e-gift card](gift:r1139) pays for private lessons at more than 250 stores, with teachers for over 20 instruments, so check for a store near them first.",
+      },
+      { kind: "gifts", ids: ["r878", "r1139"] },
+
+      { kind: "h2", text: "For the hiker, the camper, and the traveler" },
+      {
+        kind: "p",
+        text: "These pay for the trip itself or the app that plans it, and they get to choose the dates.",
+      },
+      {
+        kind: "p",
+        text: "For the friend who spends every weekend on a trail, [AllTrails Plus](gift:r1020) adds downloadable maps for hikes without cell service, wrong-turn alerts, and live location sharing, so someone at home always knows where they are. Couples who'd rather sleep under the stars can book tent sites, cabins, and treehouses on farms, ranches, and vineyards with a [Hipcamp gift card](gift:r680), and the balance never expires. And if a family member has been talking about a trip for months, an [Airbnb gift card](gift:r309) goes toward any stay or experience they book.",
+      },
+      { kind: "gifts", ids: ["r1020", "r680", "r309"] },
+
+      { kind: "h2", text: "For someone who wants to learn something new" },
+      {
+        kind: "p",
+        text: "A class gives them a reason to finally make time for the thing they keep saying they'd love to try.",
+      },
+      {
+        kind: "p",
+        text: "For the friend who stays up watching space documentaries, a year's membership in [The Planetary Society](gift:r1019), the nonprofit Carl Sagan co-founded, brings live virtual events, free classes, and The Planetary Report magazine, and their name gets flown on select space missions. The gift arrives as a printable certificate in your confirmation email. If they're planning a big trip, a year of [Babbel](gift:r748) teaches the language of their choice in short daily lessons with speaking practice. And for the friend who'd rather learn with their hands, a [CourseHorse gift card](gift:r1017) pays for classes from pottery and improv to couples cooking and wine tasting, in person in cities around the country or live online.",
+      },
+      { kind: "gifts", ids: ["r1019", "r748", "r1017"] },
+
+      { kind: "h2", text: "For the friend with a side project" },
+      {
+        kind: "p",
+        text: "Some friends spend every spare evening building something, whether it's an app, a small business, or a tool for their team at work.",
+      },
+      {
+        kind: "p",
+        text: "For the engineer or founder who always has a project going, a [Claude Pro gift membership](gift:r620) gives them more time with Anthropic's AI assistant than the free plan allows, plus Claude Code for writing and fixing code right from their terminal. You can give 1, 3, 6, or 12 months. If they'd like to pick up a new skill for the project, a [Udemy course](gift:r306) on the language or tool they've been meaning to try arrives by email on the date you choose, and it stays in their account for good.",
+      },
+      { kind: "gifts", ids: ["r620", "r306"] },
+
+      { kind: "h2", text: "For the friend who never takes a day off" },
+      {
+        kind: "p",
+        text: "Some people would love nothing more than a little time that's just for them, whether it's five minutes or a whole afternoon. If you give them the break, they don't have to feel guilty about taking it.",
+      },
+      {
+        kind: "p",
+        text: "If they text you their Wordle score every morning, a year of [New York Times Games](gift:r1124) adds the daily Crossword, Spelling Bee, Connections, and Strands, plus years of past puzzles for a quiet coffee break. For the one who's always running between meetings, a [Heyday gift card](gift:r1003) books a 50-minute facial that starts with a look at their skin, at studios in 15 states and Washington, D.C., so check for one nearby first. And for the friend who keeps meaning to get back to yoga, a [Down Dog membership](gift:r314) builds them a new yoga, HIIT, or meditation class every time they open the app, at the length and level they pick, so they can fit one in before work.",
+      },
+      { kind: "gifts", ids: ["r1124", "r1003", "r314"] },
+
+      { kind: "h2", text: "Tips for giving a gift by email" },
+      {
+        kind: "list",
+        items: [
+          "Schedule it for a time they'll see it, like the morning of their birthday, and send a quick text so it doesn't sit unnoticed in a spam folder.",
+          "If you're celebrating in person, print the code and tuck it into a card with their favorite chocolate bar, so there's still something to unwrap.",
+          "For tickets and classes, a gift card lets them pick a date that works, which is easier than guessing their schedule.",
+          "If the gift needs a quick setup step, like redeeming a code or creating an account, mention it in your message so it doesn't sit unused in their inbox.",
+        ],
+      },
+    ],
+    cta: "Not sure which one fits? The quiz asks a few quick questions about them, then suggests gifts from our catalog.",
+  },
+
+
+
   {
     slug: "introducing-giftswapper-secret-santa-generator",
     title: "Introducing GiftSwapper, our Secret Santa generator",
