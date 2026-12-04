@@ -274,7 +274,7 @@ const ALL_POSTS: Post[] = [
     hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A woman in a cozy sweater tying a ribbon on a red and white striped present, with a Christmas tree behind her" },
     intro: [
       "Amazon is where a lot of us end up when the shopping list is long and the days before the holidays are running out. Between the phone chargers and the novelty socks, though, finding something special can take a while.",
-      "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a classic coffeemaker to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
+      "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a camping coffee press to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
     ],
     body: [
       { kind: "h2", text: "For the home cook" },
@@ -291,13 +291,13 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "For someone who can't start the day without coffee" },
       {
         kind: "p",
-        text: "A good brewer gets used every single morning, which makes it an easy pick for a coffee lover.",
+        text: "Most coffee lovers already have a brewer they swear by at home, so these three are for the cups they make everywhere else.",
       },
       {
         kind: "p",
-        text: "For the design lover who takes pour-over seriously, the [Chemex](gift:r1011) is the hourglass glass coffeemaker Peter Schlumbohm designed in 1941, and it's in MoMA's design collection. If they won't go camping without real coffee, the [AeroPress Go](gift:r685) packs its press, scoop, stirrer, and filters into its own mug and brews a smooth cup in about two minutes.",
+        text: "If they won't go camping without real coffee, the [AeroPress Go](gift:r685) packs its press, scoop, stirrer, and filters into its own mug and brews a smooth cup in about two minutes. To go with it, VSSL's [Java G25 hand grinder](gift:r241) is machined from aluminum with 50 grind settings and packs down for camping, hiking, or travel, so they can grind their beans fresh wherever they are. And for the office or a hotel room, Steeped Coffee's [Lineup sampler](gift:r327) has 24 single-serve coffee bags across five roasts that brew in a mug like tea, with no machine at all.",
       },
-      { kind: "gifts", ids: ["r1011", "r685"] },
+      { kind: "gifts", ids: ["r685", "r241", "r327"] },
 
       { kind: "h2", text: "For the reader" },
       {
@@ -350,9 +350,9 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "For the friend whose nails are always done, Olive & June's [Mani System](gift:r436) is a complete at-home manicure kit with polish, a top coat, the Poppy handle that steadies the brush, and the tools to finish the job. Claus Porto's [nine mini soaps](gift:r1257) suit the host with the prettiest guest bathroom, and each one comes in its own colorful illustrated wrapper from the Portuguese soap house. And for anyone whose lips crack every winter, LANEIGE's [Lip Sleeping Mask](gift:r979) is a thick overnight balm that leaves lips soft by morning.",
+        text: "For the friend whose nails are always done, Olive & June's [Mani System](gift:r436) is a complete at-home manicure kit with polish, a top coat, the Poppy handle that steadies the brush, and the tools to finish the job. Claus Porto's [nine mini soaps](gift:r1257) suit the host with the prettiest guest bathroom, and each one comes in its own colorful illustrated wrapper from the Portuguese soap house. And for the friend who never skips washing their face, however late it is, Elemis's [Pro-Collagen Cleansing Balm](gift:r923) melts off makeup and sunscreen, then rinses away as a light milk. It's a long-running favorite that most people wouldn't buy for themselves.",
       },
-      { kind: "gifts", ids: ["r436", "r1257", "r979"] },
+      { kind: "gifts", ids: ["r436", "r1257", "r923"] },
 
       { kind: "h2", text: "For the kids on your list" },
       {
@@ -368,13 +368,13 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "For the dog lover (and the dog)" },
       {
         kind: "p",
-        text: "The first one makes daily walks nicer for the owner, and the second keeps the dog busy while everyone's out.",
+        text: "Every dog owner already has a leash and a bed, so look for something they wouldn't think to buy.",
       },
       {
         kind: "p",
-        text: "For the friend whose dog is basically their child, Wild One's [Walk Kit](gift:r315) matches a waterproof collar, a dirt-resistant leash, and a poop bag carrier in the same color. If the pup gets bored when everyone leaves for the day, West Paw's [Toppl](gift:r882) is a treat puzzle made in the USA that can be filled with kibble or yogurt and frozen for a longer challenge.",
+        text: "For the friend who hates leaving the dog home alone during the workday, Petcube's [Bites 2 Lite](gift:r453) is a Wi-Fi camera with night vision and two-way audio, so they can check in, talk to the dog, and toss a treat from their phone. For the dog who finishes dinner in ten seconds flat, West Paw's [Toppl](gift:r882) is a treat puzzle made in the USA that can be filled with kibble or yogurt and frozen for a longer challenge. And for the owner with a Le Creuset Dutch oven on the stove, the brand's [stoneware pet bowl](gift:r451) comes in the same colors and is heavy enough that it won't slide across the floor at mealtime.",
       },
-      { kind: "gifts", ids: ["r315", "r882"] },
+      { kind: "gifts", ids: ["r453", "r882", "r451"] },
 
       { kind: "h2", text: "Before you check out" },
       {
@@ -395,18 +395,18 @@ const ALL_POSTS: Post[] = [
     title: "Gifts for grandparents who have everything",
     metaTitle: "Gifts for grandparents who have everything · GiftPicker",
     description:
-      "Christmas and birthday gift ideas for grandparents who have everything, from digital photo frames and birthday books to pasta classes and bird feeders.",
+      "Gift ideas for grandparents who have everything, from digital photo frames and birthday books to a recipe paddle, bird feeders, and homemade keepsakes.",
     related: ["gifts-for-mom-and-dad-from-morning-to-night", "last-minute-gifts-by-email", "gifts-for-men-who-say-they-dont-need-anything"],
     published: "2026-12-07",
-    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandfather in an armchair by the Christmas tree with his granddaughter and his grandson, who holds a wrapped present" },
+    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandmother laughing as she knits with pink yarn while her granddaughter holds up a finished piece beside her" },
     intro: [
-      "Most grandparents will tell you they don't need a thing, and they mean it! What they love is anything that brings the family closer, whether that's a new photo of the grandkids or a phone call that turns into an afternoon of cooking together.",
-      "Below are ideas for grandparents who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few things the grandkids can make themselves.",
+      "Most grandparents will tell you they don't need a thing, and they mean it! What they love is anything that brings the family closer, whether that's a new photo of the grandkids or a family recipe they get to pass down.",
+      "Below are ideas for grandparents who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few sentimental gifts the grandkids can make at home.",
     ],
     body: [
       {
         kind: "p",
-        text: "A grandparent gift doesn't need to be expensive. If the whole family wants to chip in, our guide to [gifts for Mom and Dad](/blog/gifts-for-mom-and-dad-from-morning-to-night) explains how to turn it into one family gift. If you're ordering anything personalized, check the maker's holiday order deadline first, since custom pieces take longer to make and ship.",
+        text: "A grandparent gift doesn't need to be expensive. If the whole family wants to chip in, our guide to [gifts for Mom and Dad](/blog/gifts-for-mom-and-dad-from-morning-to-night) explains how to turn it into one family gift. If you're ordering anything personalized, leave extra time, since custom pieces take longer to make and ship.",
       },
 
       { kind: "h2", text: "For grandparents who live far away" },
@@ -445,13 +445,13 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "For the cook in the family" },
       {
         kind: "p",
-        text: "These help them pass their cooking on to the grandkids, or pick up a new dish of their own.",
+        text: "In a lot of families, every visit ends up in Grandma's or Grandpa's kitchen, and these are for the one who runs it.",
       },
       {
         kind: "p",
-        text: "For the grandparent who loves having a helper in the kitchen, a [Nonna Live gift card](gift:r702) pays for live virtual pasta classes taught from Italy by Italian grandmothers, and two people can cook along from their own kitchens, even if a grandkid lives across the country. For the one whose recipes everyone asks for, Uncommon Goods will etch a family recipe in the original handwriting onto a wooden [serving paddle](gift:r359), so it stays in the family. And for the cook who keeps a bottle of good oil by the stove, Flamingo Estate's [personalized olive oil](gift:r1253) comes in a gift box with a custom label that carries your own message.",
+        text: "For the grandparent who bakes the cake for every family birthday, Juliska's [Berry & Thread cake stand](gift:r1274) is a 14-inch ceramic stand with a scalloped rim and raised berry and vine details, pretty enough to leave out on the counter between parties. For the one whose recipes everyone asks for, Uncommon Goods will etch a family recipe in the original handwriting onto a wooden [serving paddle](gift:r359), so it stays in the family. And for the cook who keeps a bottle of good oil by the stove, Flamingo Estate's [personalized olive oil](gift:r1253) comes in a gift box with a custom label that carries your own message.",
       },
-      { kind: "gifts", ids: ["r702", "r359", "r1253"] },
+      { kind: "gifts", ids: ["r1274", "r359", "r1253"] },
 
       { kind: "h2", text: "For quiet evenings at home" },
       {
@@ -467,13 +467,13 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "For the one who watches the birds out the window" },
       {
         kind: "p",
-        text: "Plenty of grandparents know every bird that visits the backyard by name, and these help them see even more.",
+        text: "Plenty of grandparents know every bird that visits the backyard by name, and these give them a few new ways to enjoy it.",
       },
       {
         kind: "p",
-        text: "For the backyard birder who already loves their gadgets, the [Birdbuddy smart feeder](gift:r567) has a solar roof and a camera that photographs each visitor and names the species in a phone app. It runs on home Wi-Fi, so set it up together on a visit. Uncommon Goods' [hanging hummingbird feeder](gift:r143) is the no-tech pick for a grandparent with a porch or patio, with three handblown glass carafes and a basket underneath for a flowering plant. And if they're just getting into birding, the Cornell Lab's [Joy of Birdwatching course](gift:r1024) is eight self-paced online lessons on finding and identifying the birds nearby, which they can come back to anytime.",
+        text: "For a grandparent with a porch or patio, Uncommon Goods' [hanging hummingbird feeder](gift:r143) has three handblown glass carafes and a basket underneath for a flowering plant. If game night with the older grandkids is a tradition, [Wingspan](gift:r855) is a strategy board game about attracting birds to your wildlife preserves, with 170 illustrated bird cards and little speckled eggs, for 1 to 5 players. And if they're just getting into birding, the Cornell Lab's [Joy of Birdwatching course](gift:r1024) is eight self-paced online lessons on finding and identifying the birds nearby, which they can come back to anytime.",
       },
-      { kind: "gifts", ids: ["r567", "r143", "r1024"] },
+      { kind: "gifts", ids: ["r143", "r855", "r1024"] },
 
       { kind: "h2", text: "For the sports fan" },
       {
@@ -482,14 +482,14 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "For the grandparent who never misses a game on TV, [StubHub tickets](gift:r1073) to a basketball or hockey game make a great outing for the two of you, or you can buy seats for a baseball game next spring. If they played catch with every grandkid in the backyard, a [personalized Louisville Slugger bat](gift:r1060) is engraved at the factory in Louisville with up to four lines, like their name and the grandkids' names, and it's made for display.",
+        text: "For the grandparent who never misses a game on TV, [StubHub tickets](gift:r1073) to see their team play make a great outing for the two of you, whatever the season. If they played catch with every grandkid in the backyard, a [personalized Louisville Slugger bat](gift:r1060) is engraved at the factory in Louisville with up to four lines, like their name and the grandkids' names, and it's made for display.",
       },
       { kind: "gifts", ids: ["r1073", "r1060"] },
 
-      { kind: "h2", text: "Gifts the grandkids can make" },
+      { kind: "h2", text: "Sentimental gifts the grandkids can make" },
       {
         kind: "p",
-        text: "Grandparents tend to keep the handmade gifts for years, on the fridge or in a drawer of keepsakes. Here are a few that don't take long:",
+        text: "The homemade gifts cost almost nothing, and they're often the ones grandparents keep for years, on the fridge or in a drawer of keepsakes. Here are a few that don't take long:",
       },
       {
         kind: "list",
