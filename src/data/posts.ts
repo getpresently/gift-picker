@@ -271,7 +271,7 @@ const ALL_POSTS: Post[] = [
       "Last-minute Amazon gifts that still feel thoughtful, for cooks, coffee lovers, readers, music fans, kids, and dog people, plus how to check delivery dates.",
     related: ["last-minute-gifts-by-email", "stocking-stuffers-for-adults", "holiday-gifts-for-kids-by-age"],
     published: "2026-12-06",
-    hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A woman pushing her face through a yellow window blind to check whether her package has arrived" },
+    hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A fluffy dog sitting on the doormat next to a stack of delivered boxes, looking up at whoever opened the door" },
     intro: [
       "Amazon is where a lot of us end up when the shopping list is long and the days before the holidays are running out. Between the phone chargers and the novelty socks, though, finding something special can take a while.",
       "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a camping coffee press to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
