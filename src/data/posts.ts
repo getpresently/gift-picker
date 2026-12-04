@@ -175,7 +175,7 @@ const ALL_POSTS: Post[] = [
     metaTitle: "Last-minute digital gifts you can send by email · GiftPicker",
     description:
       "Last-minute Christmas and birthday gifts you can email in minutes, from theater and concert tickets to a year of puzzles, hiking maps, or AI tools.",
-    related: ["stocking-stuffers-for-adults", "gifts-for-men-who-say-they-dont-need-anything", "secret-santa-gift-ideas"],
+    related: ["last-minute-amazon-gifts", "gifts-for-men-who-say-they-dont-need-anything", "secret-santa-gift-ideas"],
     published: "2026-12-05",
     hero: { src: "/blog/hero/last-minute-gifts-by-email", alt: "A concert stage lit by hundreds of candles, with empty chairs and music stands waiting for the players" },
     intro: [
@@ -270,10 +270,10 @@ const ALL_POSTS: Post[] = [
     description:
       "Last-minute Amazon gifts that still feel thoughtful, for cooks, coffee lovers, readers, music fans, kids, and dog people, plus how to check delivery dates.",
     related: ["last-minute-gifts-by-email", "stocking-stuffers-for-adults", "holiday-gifts-for-kids-by-age"],
-    published: "2026-12-06",
+    published: "2026-12-05",
     hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A fluffy dog sitting on the doormat next to a stack of delivered boxes, looking up at whoever opened the door" },
     intro: [
-      "Amazon is where a lot of us end up when the shopping list is long and the days before the holidays are running out. Between the phone chargers and the novelty socks, though, finding something special can take a while.",
+      "It's okay, we've all been there. The shopping list is long, work gets crazy in December, and before you know it, the holidays are two days away and you still don't know what to get. Amazon Prime to the rescue! The hard part is finding something special between the phone chargers and the novelty socks.",
       "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a camping coffee press to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
     ],
     body: [
@@ -397,8 +397,8 @@ const ALL_POSTS: Post[] = [
     description:
       "Gift ideas for grandparents who have everything, from digital photo frames and birthday books to a recipe paddle, bird feeders, and homemade keepsakes.",
     related: ["gifts-for-mom-and-dad-from-morning-to-night", "last-minute-gifts-by-email", "gifts-for-men-who-say-they-dont-need-anything"],
-    published: "2026-12-07",
-    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandmother and her teenage granddaughter laughing together over a photo on a phone" },
+    published: "2026-11-22",
+    hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandfather in a bucket hat and his teenage grandson standing side by side with their fishing rods, squinting at the water" },
     intro: [
       "Most grandparents will tell you they don't need a thing, and they mean it! What they love is anything that brings the family closer, whether that's a new photo of the grandkids or a family recipe they get to pass down.",
       "Below are ideas for grandparents who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few sentimental gifts the grandkids can make at home.",
