@@ -655,7 +655,7 @@ const ALL_POSTS: Post[] = [
     metaTitle: "Hanukkah gift ideas for all eight nights · GiftPicker",
     description:
       "Plan Hanukkah gifts for all eight nights, with small surprises for kids, treats for the table, Judaica that lasts, a night of giving, and planning tips.",
-    related: ["holiday-gifts-for-kids-by-age", "gifts-for-mom-and-dad-from-morning-to-night", "gifts-for-your-brother-or-sister"],
+    related: ["holiday-gifts-for-kids-by-age", "gifts-for-mom-and-dad-from-morning-to-night", "last-minute-gifts-by-email"],
     published: "2026-11-19",
     hero: { src: "/blog/hero/hanukkah-gift-ideas", alt: "A mother and her young son setting up a brass menorah with orange candles" },
     intro: [
@@ -817,7 +817,7 @@ const ALL_POSTS: Post[] = [
     title: "Stocking stuffer ideas for adults",
     description:
       "What makes a good stocking stuffer for a grown-up, with ideas under $25 for cooks, tea and coffee lovers, game players, and anyone who loves a treat.",
-    related: ["secret-santa-gift-ideas", "white-elephant-gift-ideas", "holiday-gifts-for-kids-by-age"],
+    related: ["secret-santa-gift-ideas", "white-elephant-gift-ideas", "last-minute-amazon-gifts"],
     published: "2026-11-13",
     updated: "2026-11-18",
     hero: { src: "/blog/hero/stocking-stuffers-for-adults", alt: "Christmas stockings hanging over a glowing fireplace" },
@@ -1079,7 +1079,7 @@ const ALL_POSTS: Post[] = [
     metaTitle: "Holiday gifts for kids by age · GiftPicker",
     description:
       "Holiday gifts for kids from toddlers to teens, sorted by age: toys, books, craft kits, games, and gear they keep using. Most work for fall birthdays too.",
-    related: ["gifts-for-your-brother-or-sister", "baby-shower-gifts-for-a-coworker", "how-to-choose-a-gift-by-love-language"],
+    related: ["gifts-for-your-brother-or-sister", "baby-shower-gifts-for-a-coworker", "last-minute-amazon-gifts"],
     published: "2026-11-05",
     intro: [
       "There's nothing quite like watching a kid tear into a gift they love! The best ones keep that excitement going long after the wrapping paper is gone, and they spark creativity, imagination, and curiosity along the way.",
@@ -1300,7 +1300,7 @@ const ALL_POSTS: Post[] = [
     description:
       "Four ways to shop for a man who already owns what he needs: an experience, an everyday upgrade, something he'll use up, or a new hobby.",
     metaTitle: "Gifts for men who say they need nothing · GiftPicker",
-    related: ["gifts-for-mom-and-dad-from-morning-to-night", "just-because-gifts-for-your-partner", "gifts-for-your-brother-or-sister"],
+    related: ["gifts-for-mom-and-dad-from-morning-to-night", "just-because-gifts-for-your-partner", "gifts-for-grandparents"],
     published: "2026-07-08",
     updated: REVISED,
     intro: [
@@ -1711,7 +1711,7 @@ const ALL_POSTS: Post[] = [
     description:
       "A short list of gifts for Mom and Dad: a better morning coffee, dinners with a night off, weekend outings, and a video montage from the whole family.",
     metaTitle: "Thoughtful gifts for Mom and Dad · GiftPicker",
-    related: ["gifts-for-men-who-say-they-dont-need-anything", "gifts-for-your-brother-or-sister", "how-to-choose-a-gift-by-love-language"],
+    related: ["gifts-for-men-who-say-they-dont-need-anything", "gifts-for-your-brother-or-sister", "gifts-for-grandparents"],
     published: "2026-09-09",
     updated: REVISED,
     intro: [
