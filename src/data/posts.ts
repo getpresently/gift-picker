@@ -179,7 +179,7 @@ const ALL_POSTS: Post[] = [
     published: "2026-12-05",
     hero: { src: "/blog/hero/last-minute-gifts-by-email", alt: "A concert stage lit by hundreds of candles, with empty chairs and music stands waiting for the players" },
     intro: [
-      "Maybe the party is tomorrow, or the package you ordered is stuck somewhere between two warehouses. There's still time to give something great, because every gift on this list can be sent by email in a few minutes.",
+      "Maybe the party is tomorrow, or the package you ordered is stuck somewhere between two warehouses. There's still time to give something great, because every gift on this list is a digital gift you can send by email in a few minutes.",
       "Most of them let you pick the delivery date and write a short note, and you can print the code if you'd rather hand it over in a card. You can usually choose the amount, too. A year of a puzzle or hiking app costs about $35 to $70, and $100 or more covers theater seats or a weekend away.",
     ],
     body: [
@@ -274,7 +274,7 @@ const ALL_POSTS: Post[] = [
     hero: { src: "/blog/hero/last-minute-amazon-gifts", alt: "A fluffy dog sitting on the doormat next to a stack of delivered boxes, looking up at whoever opened the door" },
     intro: [
       "It's okay, we've all been there. The shopping list is long, work gets crazy in December, and before you know it, the holidays are two days away and you still don't know what to get. Amazon Prime to the rescue! The hard part is finding something special between the phone chargers and the novelty socks.",
-      "We went through our catalog and pulled the gifts we love that also sell on Amazon, from a camping coffee press to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
+      "We went through our catalog and pulled the last-minute Christmas gifts we love that also sell on Amazon, from a camping coffee press to a first telescope. Most cost between $20 and $200, and prices can shift from day to day in December.",
     ],
     body: [
       { kind: "h2", text: "For the home cook" },
@@ -401,7 +401,7 @@ const ALL_POSTS: Post[] = [
     hero: { src: "/blog/hero/gifts-for-grandparents", alt: "A grandfather in a bucket hat and his teenage grandson standing side by side with their fishing rods, squinting at the water" },
     intro: [
       "Most grandparents will tell you they don't need a thing, and they mean it! What they love is anything that brings the family closer, whether that's a new photo of the grandkids or a family recipe they get to pass down.",
-      "Below are ideas for grandparents who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few sentimental gifts the grandkids can make at home.",
+      "Below are ideas for grandparents who have everything: the ones who live far away, the photo lover, the storyteller, the cook, the birder, and the sports fan, plus a few sentimental gifts the grandkids can make at home.",
     ],
     body: [
       {
