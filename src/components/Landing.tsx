@@ -6,6 +6,7 @@ import { Pillow } from "./clay/Pillow";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { track } from "../data/analytics";
 import { SiteHeader } from "./clay/SiteHeader";
+import { SwapTopBar } from "./clay/SwapTopBar";
 import { FooterLinks } from "./clay/FooterLinks";
 import { TestimonialCarousel } from "./clay/TestimonialCarousel";
 import { FooterBrand } from "./clay/FooterBrand";
@@ -55,6 +56,7 @@ export function Landing() {
       <div style={{ position: "relative", minHeight: "100vh" }}>
         <AmbientGlow variant="landing" />
 
+        <SwapTopBar />
         <SiteHeader onLogoClick={goHome}>
           <Pillow
               tone={isMobile ? "coral" : "ink"}
