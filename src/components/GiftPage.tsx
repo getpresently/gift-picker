@@ -14,6 +14,7 @@ import { AffiliateDisclosure } from "./clay/AffiliateDisclosure";
 import { SiteHeader } from "./clay/SiteHeader";
 import { FooterLinks } from "./clay/FooterLinks";
 import { FooterBrand } from "./clay/FooterBrand";
+import { SwapShoutout } from "./clay/SwapShoutout";
 import { GiftCard } from "./clay/GiftCard";
 import { TwinRow } from "./clay/TwinRow";
 import { BuyButtons } from "./clay/BuyButtons";
@@ -394,6 +395,8 @@ export function GiftPage() {
               </Pillow>
             </div>
           )}
+
+          {!loading && !error && gift && <SwapShoutout from="gift_page" isMobile={isMobile} />}
 
           </main>
           <footer

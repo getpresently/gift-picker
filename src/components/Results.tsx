@@ -20,6 +20,7 @@ import { buyLinks } from "../data/affiliate";
 import { SiteHeader } from "./clay/SiteHeader";
 import { FooterLinks } from "./clay/FooterLinks";
 import { FooterBrand } from "./clay/FooterBrand";
+import { SwapShoutout } from "./clay/SwapShoutout";
 import { RefineModal } from "./clay/RefineModal";
 
 export function Results() {
@@ -617,6 +618,8 @@ export function Results() {
                   </div>
                 )}
               </div>
+
+              <SwapShoutout from="results" isMobile={isMobile} />
             </>
           )}
 
