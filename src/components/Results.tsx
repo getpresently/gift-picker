@@ -142,7 +142,7 @@ export function Results() {
   const [refreshing, setRefreshing] = useState(false);
   const refreshTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(refreshTimer.current), []);
-  const applyRefine = (next: Answers) => {
+  const applyRefine = (next: Answers, source: "sheet" | "pill" = "sheet") => {
     setAnswers(next);
     saveAnswers(next);
     setRequestSent(false);
@@ -162,9 +162,13 @@ export function Results() {
       budget: next.budget,
       gender: next.gender ?? "any",
       amazon_only: !!next.amazonOnly,
+      source,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  // The Amazon only pill beside Edit answers flips the same answer as the
+  // switch in the sheet, one tap from the top of the results (Dalia, 12/19).
+  const toggleAmazonOnly = () => applyRefine({ ...answers, amazonOnly: answers.amazonOnly ? undefined : true }, "pill");
 
   const [requestSent, setRequestSent] = useState(false);
   const handleRequestMore = async () => {
@@ -258,11 +262,12 @@ export function Results() {
       .join(", ");
   }, [answers.interests]);
 
-  // Summary line under the headline. The adjust button rides on the last
-  // part (inside a nowrap span) so it never wraps onto a line of its own.
+  // Summary line under the headline. On desktop the Edit answers and Amazon
+  // only pills ride on the last part (inside a nowrap span) so they never
+  // wrap onto a line of their own; on phones they get their own row below.
+  // Amazon only is left out of the line, since its pill already says it.
   const summaryParts = [
     genderLabel,
-    answers.amazonOnly ? "Amazon only" : null,
     occasionLabel,
     interestsLabel,
     typeof budget === "number"
@@ -415,41 +420,20 @@ export function Results() {
               {summaryParts.slice(0, -1).map((part) => `${part} · `).join("")}
               <span style={{ whiteSpace: "nowrap" }}>
                 {summaryParts[summaryParts.length - 1]}
-                <button
-                  type="button"
-                  onClick={() => setRefineOpen(true)}
-                  style={{
-                    height: 30,
-                    padding: "0 10px 0 8px",
-                    gap: 6,
-                    borderRadius: 999,
-                    border: "none",
-                    background: "rgba(35,20,16,0.05)",
-                    color: "rgba(35,20,16,0.65)",
-                    fontFamily: "Geist, sans-serif",
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    verticalAlign: "middle",
-                    marginLeft: 10,
-                    position: "relative",
-                    top: -1,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                    <path d="M2 4h6.2M11.8 4H14M2 8h1.7M7.3 8H14M2 12h8.2M13.8 12H14" />
-                    <circle cx="10" cy="4" r="1.8" />
-                    <circle cx="5.5" cy="8" r="1.8" />
-                    <circle cx="12" cy="12" r="1.8" />
-                  </svg>
-                  Edit answers
-                </button>
+                {!isMobile && (
+                  <span style={{ display: "inline-flex", gap: 8, marginLeft: 10, verticalAlign: "middle", position: "relative", top: -1 }}>
+                    <EditAnswersButton onClick={() => setRefineOpen(true)} />
+                    <AmazonOnlyPill on={!!answers.amazonOnly} onClick={toggleAmazonOnly} />
+                  </span>
+                )}
               </span>
             </p>
+            {isMobile && (
+              <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                <EditAnswersButton onClick={() => setRefineOpen(true)} />
+                <AmazonOnlyPill on={!!answers.amazonOnly} onClick={toggleAmazonOnly} />
+              </div>
+            )}
           </div>
 
           {/* States: loading, error, empty, results */}
@@ -783,5 +767,89 @@ function EmptyState({
         </div>
       )}
     </div>
+  );
+}
+
+const headerPillStyle = {
+  height: 30,
+  gap: 6,
+  borderRadius: 999,
+  border: "none",
+  background: "rgba(35,20,16,0.05)",
+  color: "rgba(35,20,16,0.65)",
+  fontFamily: "Geist, sans-serif",
+  fontSize: 13,
+  fontWeight: 500,
+  cursor: "pointer",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  flexShrink: 0,
+  whiteSpace: "nowrap",
+} as const;
+
+function EditAnswersButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} style={{ ...headerPillStyle, padding: "0 10px 0 8px" }}>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M2 4h6.2M11.8 4H14M2 8h1.7M7.3 8H14M2 12h8.2M13.8 12H14" />
+        <circle cx="10" cy="4" r="1.8" />
+        <circle cx="5.5" cy="8" r="1.8" />
+        <circle cx="12" cy="12" r="1.8" />
+      </svg>
+      Edit answers
+    </button>
+  );
+}
+
+/**
+ * Amazon only, one tap from the top of the results: a small switch pill after
+ * Edit answers that turns coral (the Buy on Amazon color) when on. It flips
+ * the same answer as the switch in the Edit answers sheet (Dalia, 12/19).
+ */
+function AmazonOnlyPill({ on, onClick }: { on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onClick}
+      style={{
+        ...headerPillStyle,
+        gap: 7,
+        padding: "0 12px 0 9px",
+        background: on ? "rgba(230,75,69,0.12)" : headerPillStyle.background,
+        color: on ? "#C2342E" : headerPillStyle.color,
+        transition: "background 160ms ease, color 160ms ease",
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: 22,
+          height: 13,
+          flexShrink: 0,
+          borderRadius: 999,
+          background: on ? "#E64B45" : "rgba(35,20,16,0.2)",
+          position: "relative",
+          transition: "background 160ms ease",
+        }}
+      >
+        <span
+          style={{
+            position: "absolute",
+            top: 2,
+            left: on ? 11 : 2,
+            width: 9,
+            height: 9,
+            borderRadius: "50%",
+            background: "#FFFCF7",
+            boxShadow: "0 1px 2px rgba(80,30,30,0.3)",
+            transition: "left 160ms ease",
+          }}
+        />
+      </span>
+      Amazon only
+    </button>
   );
 }
