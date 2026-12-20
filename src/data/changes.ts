@@ -59,4 +59,5 @@ export const CHANGES: SiteChange[] = [
   { date: "2026-11-11", title: "Typing a bar or bat mitzvah, or a farewell or layoff, under Other brings up gifts picked for it" },
   { date: "2026-11-15", title: "New gift guides: Secret Santa gifts, stocking stuffers for adults, and white elephant gift ideas" },
   { date: "2026-12-20", title: "Amazon only pill next to Edit answers at the top of the results" },
+  { date: "2026-12-20", title: "Amazon only moved to the top of the Edit answers sheet" },
 ];

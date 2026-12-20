@@ -259,6 +259,11 @@ export function RefineModal({ open, answers, isMobile, onClose, onApply }: Props
         </div>
 
         <div style={{ overflowY: "auto", padding: isMobile ? "8px 20px 16px" : "10px 28px 18px", minHeight: 0 }}>
+          {/* Amazon only sits first, where shoppers in a hurry see it without
+              scrolling (Dalia, 12/20). */}
+          <div style={{ marginBottom: 20 }}>
+            <AmazonOnly on={!!draft.amazonOnly} onChange={(on) => setDraft((d) => ({ ...d, amazonOnly: on || undefined }))} />
+          </div>
           {/* One-answer questions are dropdowns, side by side, so the sheet
               fits on one screen (Dalia, 10/24: the tile grids felt long). */}
           <div
@@ -366,7 +371,6 @@ export function RefineModal({ open, answers, isMobile, onClose, onApply }: Props
             </Section>
           )}
 
-          <AmazonOnly on={!!draft.amazonOnly} onChange={(on) => setDraft((d) => ({ ...d, amazonOnly: on || undefined }))} />
         </div>
 
         <div
