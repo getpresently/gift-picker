@@ -126,6 +126,22 @@ function report(name, problems) {
   report("/blog", problems);
 }
 
+// Home page: the static copy crawlers read links real gift guides by their titles
+{
+  const { html } = await get("/");
+  const block = staticBlock(html);
+  const problems = [];
+  const links = [...block.matchAll(/<a href="https:\/\/giftpicker\.io\/blog\/([^"]+)"[^>]*>([^<]*)<\/a>/g)];
+  if (links.length < 8) problems.push(`only ${links.length} guides linked`);
+  for (const [, slug, text] of links) {
+    const post = P.findPost(slug);
+    if (!post) problems.push(`links /blog/${slug}, which has no post`);
+    else if (text.replace(/&rsquo;/g, "'").replace(/&amp;/g, "&") !== post.title) problems.push(`"${text}" should read "${post.title}"`);
+  }
+  if (!block.includes('href="https://giftpicker.io/blog"')) problems.push("does not link /blog");
+  report(`/ links ${links.length} gift guides in its static copy`, problems);
+}
+
 // Every post
 for (const post of P.POSTS) {
   const url = `https://giftpicker.io/blog/${post.slug}`;
