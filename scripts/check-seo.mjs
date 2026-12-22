@@ -45,6 +45,9 @@ await build({
 const postsOut = path.join(dir, "posts.mjs");
 await build({ entryPoints: [path.join(root, "src/data/posts.ts")], bundle: true, format: "esm", platform: "node", outfile: postsOut, logLevel: "error" });
 const P = await import(pathToFileURL(postsOut).href);
+const titlesOut = path.join(dir, "pageTitles.mjs");
+await build({ entryPoints: [path.join(root, "src/data/pageTitles.ts")], bundle: true, format: "esm", platform: "node", outfile: titlesOut, logLevel: "error" });
+const T = await import(pathToFileURL(titlesOut).href);
 
 let rows;
 try {
@@ -140,6 +143,26 @@ function report(name, problems) {
   }
   if (!block.includes('href="https://giftpicker.io/blog"')) problems.push("does not link /blog");
   report(`/ links ${links.length} gift guides in its static copy`, problems);
+}
+
+// The quiz: its own title, description, canonical, and copy, not the home page's
+{
+  const { status, html } = await get("/quiz");
+  const home = (await get("/")).html;
+  const problems = [];
+  const titleOf = (h) => decode(h.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
+  if (status !== 200) problems.push(`status ${status}`);
+  if (/noindex/i.test(html)) problems.push("noindex present");
+  if (titleOf(html) !== T.QUIZ_TITLE || T.QUIZ_TITLE.length > 60) problems.push(`title tag "${titleOf(html)}"`);
+  if (titleOf(home) !== T.HOME_TITLE) problems.push("HOME_TITLE in src/data/pageTitles.ts should match <title> in index.html");
+  const description = decode(meta(html, "name", "description") ?? "");
+  if (!description || description.length > 155 || description === decode(home.match(/name="description"\s+content="([^"]*)"/)?.[1] ?? "")) problems.push(`meta description (${description.length} characters)`);
+  if (!html.includes('<link rel="canonical" href="https://giftpicker.io/quiz"/>')) problems.push("canonical");
+  if (meta(html, "property", "og:url") !== "https://giftpicker.io/quiz") problems.push("og:url");
+  const block = staticBlock(html);
+  if ((block.match(/<h1[\s>]/g) ?? []).length !== 1 || !visibleText(block).includes(T.QUIZ_TITLE)) problems.push("H1");
+  if (!(await get("/sitemap.xml")).html.includes("<loc>https://giftpicker.io/quiz</loc>")) problems.push("not in the sitemap");
+  report(`/quiz has its own title and description (${description.length} characters)`, problems);
 }
 
 // Every post

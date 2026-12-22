@@ -10,6 +10,7 @@ import { ProgressDots } from "./clay/ProgressDots";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { postRequest } from "../data/feedback";
 import { track } from "../data/analytics";
+import { HOME_TITLE, QUIZ_TITLE } from "../data/pageTitles";
 import {
   getActiveOptions,
   getActiveQuestions,
@@ -42,6 +43,14 @@ export function Quiz() {
   // Whether the page is taller than the screen, i.e. answers can scroll
   // under the pinned Next button and need the fade behind it.
   const [pageScrolls, setPageScrolls] = useState(false);
+  // Results and the home page set no title of their own, so put the site's back on the way out.
+  useEffect(() => {
+    document.title = QUIZ_TITLE;
+    return () => {
+      document.title = HOME_TITLE;
+    };
+  }, []);
+
   useEffect(() => {
     const check = () => setPageScrolls(document.documentElement.scrollHeight > window.innerHeight + 4);
     check();

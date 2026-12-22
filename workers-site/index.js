@@ -7,6 +7,7 @@ import { APPS_SCRIPT_URL, GIFT_PATH, GIFTS_KEY, SWAP_FETCH_ORIGIN } from "./conf
 import { SHOWCASE_IDS } from "../src/data/showcase.ts";
 import { liveThanks, THANKS_INTRO } from "../src/data/thanks.ts";
 import { MAX_EMAIL_GIFTS, isValidEmail } from "../src/data/emailList.ts";
+import { QUIZ_TITLE } from "../src/data/pageTitles.ts";
 import { POSTS, findPost, formatPostDate, parseInline, postShareImageUrl, postsFeaturing, postTitleTag, relatedPosts, segmentHref } from "../src/data/posts.ts";
 
 /**
@@ -96,7 +97,7 @@ async function handleEvent(event) {
     return proxyGiftSwap(event.request, url, swapPath);
   }
 
-  // Dynamic sitemap: /, /brands, /thanks, /gift-swap, the blog, plus one URL per live gift.
+  // Dynamic sitemap: /, /quiz, /brands, /thanks, /gift-swap, the blog, plus one URL per live gift.
   if (url.pathname === "/sitemap.xml") {
     return serveSitemap(event);
   }
@@ -613,6 +614,13 @@ async function serveEmailList(event) {
  * they'd inherit the home page's canonical, title, and description.
  */
 const STATIC_PAGES = {
+  "/quiz": {
+    title: QUIZ_TITLE,
+    description:
+      "Take the free gift finder quiz: five quick questions about who it's for, the occasion, their interests, the vibe, and your budget, then hand-picked gifts.",
+    body:
+      "Answer five quick questions about the person you're shopping for: who they are to you and their age, the occasion, up to three of their interests, the vibe, and your budget. You'll get a ranked list of hand-picked gifts, each with a match score, a price, and a link to buy it from the brand or Amazon. It takes about 30 seconds, it's free, and you don't need an account.",
+  },
   "/brands": {
     title: "For brands: submit a gift for review · GiftPicker",
     description:
@@ -692,7 +700,7 @@ async function prerenderStaticPage(response, path, page) {
 
 function buildSitemap(rows) {
   const postDate = (p) => p.updated || p.published;
-  const urls = [{ loc: `${SITE_ORIGIN}/` }, { loc: `${SITE_ORIGIN}/brands` }, { loc: `${SITE_ORIGIN}/thanks` }, { loc: `${SITE_ORIGIN}/gift-swap` }, { loc: `${SITE_ORIGIN}/gift-swap/faq` }]
+  const urls = [{ loc: `${SITE_ORIGIN}/` }, { loc: `${SITE_ORIGIN}/quiz` }, { loc: `${SITE_ORIGIN}/brands` }, { loc: `${SITE_ORIGIN}/thanks` }, { loc: `${SITE_ORIGIN}/gift-swap` }, { loc: `${SITE_ORIGIN}/gift-swap/faq` }]
     .concat(POSTS.length ? [{ loc: `${SITE_ORIGIN}/blog`, lastmod: POSTS.map(postDate).sort().pop() }] : [])
     .concat(POSTS.map((p) => ({ loc: `${SITE_ORIGIN}/blog/${p.slug}`, lastmod: postDate(p) })))
     .concat((rows || []).map((g) => ({ loc: `${SITE_ORIGIN}/gift/${g.row_id}`, lastmod: g.updated })));
