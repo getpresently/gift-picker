@@ -218,15 +218,19 @@ test("interest order matters: 1st tag beats 2nd beats 3rd, and Best Sellers take
   assert.equal(score(["Cooking"]), first, "having more tags never costs a gift credit");
 });
 
-test("weaker matches are hidden only when at least 10 strong ones are left", () => {
+test("strong matches stand alone at 10 or more; 6 to 9 are topped up to 10 with the best weaker ones", () => {
   const answers: Answers = { recipient: "friend", age: "adult", interests: ["cooking"], budget: 60, vibe: ["fun"] };
   const strong = (n: number) => Array.from({ length: n }, (_, i) => gift(`s${i}`));
   // Scores 55 to 59: everything fits but the interest.
-  const weak = gift("weak", { interests: ["Travel"], primaryInterest: "Travel" });
-  const s = scoreGift(weak, answers);
+  const weak = Array.from({ length: 20 }, (_, i) => gift(`w${i}`, { interests: ["Travel"], primaryInterest: "Travel" }));
+  const s = scoreGift(weak[0], answers);
   assert.ok(s >= 55 && s < 60, `weak gift scores ${s}`);
-  assert.equal(rankGifts([...strong(9), weak], answers).length, 10);
-  assert.equal(rankGifts([...strong(10), weak], answers).length, 10);
+  const weakShown = (n: number) => ids(rankGifts([...strong(n), ...weak], answers)).filter((id) => id.startsWith("w")).length;
+  assert.equal(weakShown(12), 0);
+  assert.equal(weakShown(10), 0);
+  assert.equal(weakShown(9), 1);
+  assert.equal(weakShown(6), 4);
+  assert.equal(weakShown(5), 20, "with 5 or fewer strong ones every fair match shows");
 });
 
 test("rankGifts returns live, in-budget gifts best first", () => {

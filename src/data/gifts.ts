@@ -644,11 +644,11 @@ function budgetFit(gift: Gift, answers: Answers): number {
  * Match-score thresholds.
  *
  * Behavior:
- *   - If at least MIN_STRICT gifts clear MATCH_STRICT (≥60), we show ONLY
+ *   - If at least MIN_RESULTS gifts clear MATCH_STRICT (≥60), we show ONLY
  *     those. Plenty of strong matches, no need to dilute with weaker ones.
- *     The floor is 10 because every search should show at least 10 gifts
- *     when the catalog has them (Dalia, 12/20/26); at 5, adding a few strong
- *     gifts could shrink a search from 28 results to 8.
+ *   - With 6 to 9 strong ones, we top the list up to MIN_RESULTS with the best
+ *     weaker matches (≥55), so every search shows 10 gifts when the catalog
+ *     has them (Dalia, 12/20/26) without pulling in dozens of loose ones.
  *   - Otherwise we widen to MATCH_LOOSE (≥55), still a meaningful score
  *     but more permissive. May still return 0 results if nothing scores
  *     that high; the UI shows its empty state in that case.
@@ -656,7 +656,7 @@ function budgetFit(gift: Gift, answers: Answers): number {
  */
 const MATCH_STRICT = 60;
 const MATCH_LOOSE = 55;
-const MIN_STRICT = 10;
+const MIN_RESULTS = 10;
 
 /**
  * Kinds that bunch up in results without being duplicates: two cookbooks
@@ -772,8 +772,9 @@ export function rankGifts(gifts: Gift[], answers: Answers): RankedGift[] {
   if (answers.occasion === "sympathy" || answers.occasion === "wed") return finalize(scored);
 
   const above60 = scored.filter((s) => s.score >= MATCH_STRICT);
-  if (above60.length >= MIN_STRICT) return finalize(above60);
+  if (above60.length >= MIN_RESULTS) return finalize(above60);
   const above55 = scored.filter((s) => s.score >= MATCH_LOOSE);
+  if (above60.length > 5) return finalize(above55.sort(compare).slice(0, MIN_RESULTS));
   return finalize(above55);
 }
 
