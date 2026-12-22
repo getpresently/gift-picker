@@ -205,7 +205,28 @@ test("a main interest the quiz doesn't offer counts as unassigned (full credit f
   const unoffered = gift("u", { primaryInterest: "Not A Quiz Interest", interests: ["Not A Quiz Interest", "Cooking"] });
   const primary = gift("c");
   assert.equal(scoreGift(unoffered, answers), scoreGift(primary, answers));
-  assert.equal(scoreGift(offered, answers), scoreGift(primary, answers) - 20, "a secondary tag earns half of 40");
+  assert.equal(scoreGift(offered, answers), scoreGift(primary, answers) - 16, "a 2nd tag earns 0.6 of 40");
+});
+
+test("interest order matters: 1st tag beats 2nd beats 3rd, and Best Sellers takes no place", () => {
+  const answers: Answers = { recipient: "friend", age: "adult", interests: ["cooking"], budget: 60 };
+  const score = (interests: string[]) => scoreGift(gift("x", { interests, primaryInterest: interests[0] }), answers);
+  const first = score(["Cooking", "Home & Decor", "Travel"]);
+  assert.equal(score(["Home & Decor", "Cooking", "Travel"]), first - 16);
+  assert.equal(score(["Home & Decor", "Travel", "Cooking"]), first - 24);
+  assert.equal(score(["Home & Decor", "Best Sellers", "Cooking"]), first - 16);
+  assert.equal(score(["Cooking"]), first, "having more tags never costs a gift credit");
+});
+
+test("weaker matches are hidden only when at least 10 strong ones are left", () => {
+  const answers: Answers = { recipient: "friend", age: "adult", interests: ["cooking"], budget: 60, vibe: ["fun"] };
+  const strong = (n: number) => Array.from({ length: n }, (_, i) => gift(`s${i}`));
+  // Scores 55 to 59: everything fits but the interest.
+  const weak = gift("weak", { interests: ["Travel"], primaryInterest: "Travel" });
+  const s = scoreGift(weak, answers);
+  assert.ok(s >= 55 && s < 60, `weak gift scores ${s}`);
+  assert.equal(rankGifts([...strong(9), weak], answers).length, 10);
+  assert.equal(rankGifts([...strong(10), weak], answers).length, 10);
 });
 
 test("rankGifts returns live, in-budget gifts best first", () => {

@@ -37,7 +37,7 @@ export type Gift = {
   /**
    * The one interest that says what the gift is (sheet column "Primary
    * interest"). Matching it earns full interest credit; matching only one of
-   * the other tags earns SECONDARY_INTEREST_WEIGHT. "" until assigned.
+   * the other tags earns less by its place in the list (LATER_INTEREST_WEIGHTS). "" until assigned.
    */
   primaryInterest: string;
   relations: string[];
@@ -254,26 +254,40 @@ const OFFERED_PRIMARIES = new Set(
     .map(normalize),
 );
 
-/** Credit for a pick that matches one of the gift's secondary interest tags. */
-const SECONDARY_INTEREST_WEIGHT = 0.5;
+/**
+ * Credit for a pick that matches one of the gift's other interest tags, by
+ * its place in the sheet's Interests list (most relevant first): 2nd, 3rd,
+ * then 4th and later. A sci-fi novel tagged "Books & Reading, Tech &
+ * Electronics" is a book first, so it earns 1 from a books pick and 0.6 from
+ * a tech pick.
+ */
+const LATER_INTEREST_WEIGHTS = [0.6, 0.4, 0.3];
+
+/** "Best Sellers" flags popularity, so it isn't a place in the interest order. */
+const BEST_SELLER_TAG = /^\s*best sellers?\s*$/i;
 
 /**
  * Weighted count of the user's picked interests the gift matches. A pick
  * that matches the gift's primary interest counts 1; a pick that matches
- * only a secondary tag counts SECONDARY_INTEREST_WEIGHT, so a beanie tagged
- * Self-Care & Beauty no longer ranks like a real self-care gift. "Best
- * Sellers" is a popularity flag rather than a category, so it counts in
- * full, and gifts with no primary assigned yet (or one the quiz doesn't
- * offer) count every tag in full.
+ * only a later tag counts less the further down the list it sits
+ * (LATER_INTEREST_WEIGHTS), so a beanie tagged Self-Care & Beauty no longer
+ * ranks like a real self-care gift. How many tags a gift has never changes
+ * its credit, only where the picked one sits. "Best Sellers" is a popularity flag rather than a category, so it counts in
+ * full and takes no place in the order, and gifts with no primary assigned
+ * yet (or one the quiz doesn't offer) count every tag in full.
  */
 function interestMatchCount(gift: Gift, answers: Answers): number {
   const picks = answers.interests ?? [];
   const primary = gift.primaryInterest && OFFERED_PRIMARIES.has(normalize(gift.primaryInterest)) ? [gift.primaryInterest] : [];
+  const later = gift.interests.filter((i) => !primary.some((p) => normalize(p) === normalize(i)) && !BEST_SELLER_TAG.test(i));
   let hits = 0;
   for (const v of picks) {
     const labels = INTEREST_LABELS[v] ?? [];
     if (primary.length && matchCount(primary, labels) > 0) hits += 1;
-    else if (matchCount(gift.interests, labels) > 0) hits += !primary.length || v === "best" ? 1 : SECONDARY_INTEREST_WEIGHT;
+    else if (matchCount(gift.interests, labels) > 0) {
+      const place = later.findIndex((i) => matchCount([i], labels) > 0);
+      hits += !primary.length || v === "best" ? 1 : LATER_INTEREST_WEIGHTS[Math.min(Math.max(place, 0), LATER_INTEREST_WEIGHTS.length - 1)];
+    }
   }
   return hits;
 }
@@ -630,8 +644,11 @@ function budgetFit(gift: Gift, answers: Answers): number {
  * Match-score thresholds.
  *
  * Behavior:
- *   - If more than 5 gifts clear MATCH_STRICT (≥60), we show ONLY those.
- *     Plenty of strong matches available, no need to dilute with weaker ones.
+ *   - If at least MIN_STRICT gifts clear MATCH_STRICT (≥60), we show ONLY
+ *     those. Plenty of strong matches, no need to dilute with weaker ones.
+ *     The floor is 10 because every search should show at least 10 gifts
+ *     when the catalog has them (Dalia, 12/20/26); at 5, adding a few strong
+ *     gifts could shrink a search from 28 results to 8.
  *   - Otherwise we widen to MATCH_LOOSE (≥55), still a meaningful score
  *     but more permissive. May still return 0 results if nothing scores
  *     that high; the UI shows its empty state in that case.
@@ -639,6 +656,7 @@ function budgetFit(gift: Gift, answers: Answers): number {
  */
 const MATCH_STRICT = 60;
 const MATCH_LOOSE = 55;
+const MIN_STRICT = 10;
 
 /**
  * Kinds that bunch up in results without being duplicates: two cookbooks
@@ -754,7 +772,7 @@ export function rankGifts(gifts: Gift[], answers: Answers): RankedGift[] {
   if (answers.occasion === "sympathy" || answers.occasion === "wed") return finalize(scored);
 
   const above60 = scored.filter((s) => s.score >= MATCH_STRICT);
-  if (above60.length > 5) return finalize(above60);
+  if (above60.length >= MIN_STRICT) return finalize(above60);
   const above55 = scored.filter((s) => s.score >= MATCH_LOOSE);
   return finalize(above55);
 }
