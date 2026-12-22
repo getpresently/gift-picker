@@ -29,6 +29,8 @@ type Report = {
   /** Today in the GA property's time zone, YYYYMMDD. */
   today: string;
   missingDims: string[];
+  /** False when GA refused the bot filter and visitor counts came back without it. */
+  botsFiltered?: boolean;
   totals: PeriodData["totals"];
   events: PeriodData["events"];
   results: PeriodData["results"];
@@ -571,6 +573,13 @@ export function ReviewAnalytics({ secret }: { secret: string }) {
         })}
         <button type="button" onClick={() => void load(true)} style={{ ...linkButton, marginLeft: 6 }}>Refresh</button>
         {data && <span style={{ fontFamily: SANS, fontSize: 12, color: INK_3 }}>Updated {new Date(data.generatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
+        {data && (
+          <span style={{ fontFamily: SANS, fontSize: 12, color: INK_3 }}>
+            {data.botsFiltered === false
+              ? "Google couldn't leave out bots this time, so visitor counts may run high."
+              : "Visitors and visits leave out bots that never load a page."}
+          </span>
+        )}
       </div>
 
       {failure && <FailureNote failure={failure} />}
@@ -939,7 +948,7 @@ function mockReport(days: number, variant: string | null): Report {
   ]));
   return {
     ok: true, days, generatedAt: new Date().toISOString(), today,
-    missingDims: missing ? ["gift_name", "recipient", "interest", "results_band", "occasion", "method", "share_type", "source"] : noSource ? ["source"] : [],
+    botsFiltered: true, missingDims: missing ? ["gift_name", "recipient", "interest", "results_band", "occasion", "method", "share_type", "source"] : noSource ? ["source"] : [],
     totals: current.totals, events: current.events, results: current.results,
     kpis: { current: kpis(current), previous: kpis(previous) },
     takeaways: takeaways({ days, current, previous, funnel, sources, shareRecipients }),

@@ -76,7 +76,7 @@ export async function serveAnalytics(request, url) {
 
   const days = ALLOWED_DAYS.includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 30;
   const fresh = url.searchParams.get("fresh") === "1";
-  const cacheKey = `analytics:v5:${days}`;
+  const cacheKey = `analytics:v6:${days}`;
   if (!fresh) {
     const cached = await GIFTS_CACHE.get(cacheKey);
     if (cached) return respond(cached);
@@ -168,16 +168,28 @@ async function googleToken() {
   return tokenCache.token;
 }
 
+// GA answers a property's 11th simultaneous request with "Exhausted concurrent
+// requests"; a short wait clears it. Other quota errors (hourly, daily) don't.
+const BUSY_WAITS_MS = [500, 1500, 3000];
+const isBusy = (status, message) => status === 429 && /concurrent/i.test(message);
+
 async function gaFetch(path, body, base = DATA_API) {
   const token = await googleToken();
-  const res = await fetch(`${base}${path}`, {
-    method: body ? "POST" : "GET",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const out = await res.json();
-  if (!res.ok) throw new Error(out.error ? out.error.message : `HTTP ${res.status} on ${path}`);
-  return out;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(`${base}${path}`, {
+      method: body ? "POST" : "GET",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const out = await res.json();
+    if (res.ok) return out;
+    const message = out.error ? out.error.message : `HTTP ${res.status} on ${path}`;
+    if (isBusy(res.status, message) && attempt < BUSY_WAITS_MS.length) {
+      await new Promise((r) => setTimeout(r, BUSY_WAITS_MS[attempt]));
+      continue;
+    }
+    throw Object.assign(new Error(message), { status: res.status });
+  }
 }
 
 /** The numeric GA4 property behind the site's measurement ID, found once and kept in KV. */
@@ -221,9 +233,25 @@ const keepCountries = { notExpression: inList("country", EXCLUDED_COUNTRIES) };
  */
 const SWAP_HOST = "swap.giftpicker.io";
 const keepGiftPicker = { notExpression: eq("hostName", SWAP_HOST) };
-/** A report or funnel request with the country (and, unless allHosts, GiftSwapper app) exclusions added. */
-const withExclusions = ({ allHosts, ...req }) => {
-  const keep = allHosts ? [keepCountries] : [keepCountries, keepGiftPicker];
+/**
+ * Bots that open the site without loading a page: GA starts a session but never
+ * gets a page view, so the session has no landing page ("(not set)" or empty).
+ * They were about a fifth of sessions in the 28 days to 12/21/26.
+ *
+ * Only reports that count visitors or visits ask for this (requests marked
+ * `visits`). Reports that count something a person did (quizzes, opens, store
+ * clicks) never do: someone who comes back to a tab left open starts a session
+ * with no landing page too, and what they do there is real.
+ */
+const keepPageVisits = begins("landingPage", "/");
+/**
+ * A report or funnel request with the country (and, unless allHosts, GiftSwapper
+ * app) exclusions added, plus the bot filter on `visits` reports.
+ */
+const withExclusions = ({ allHosts, visits, ...req }, botFilter = true) => {
+  const keep = [keepCountries];
+  if (!allHosts) keep.push(keepGiftPicker);
+  if (visits && botFilter) keep.push(keepPageVisits);
   return { ...req, dimensionFilter: { andGroup: { expressions: req.dimensionFilter ? [req.dimensionFilter, ...keep] : keep } } };
 };
 
@@ -263,16 +291,38 @@ function periodData(totalRows, eventRows, resultRows) {
   };
 }
 
-/** Runs named report requests, five per batchRunReports call (the API's limit), and returns the reports by name. */
+/**
+ * Runs named report requests, five per batchRunReports call (the API's limit),
+ * two calls at a time so the page's reports stay under GA's limit on
+ * simultaneous requests. If GA rejects a batch that carries the bot filter, that
+ * batch runs again without it: the dashboard then shows unfiltered visitors
+ * instead of an error, and says so (botsFiltered false).
+ */
+const PARALLEL_BATCHES = 2;
 async function runReports(id, named) {
   const keys = Object.keys(named);
   const chunks = [];
   for (let i = 0; i < keys.length; i += 5) chunks.push(keys.slice(i, i + 5));
-  const outs = await Promise.all(chunks.map((ks) =>
-    gaFetch(`/v1beta/properties/${id}:batchRunReports`, { requests: ks.map((k) => withExclusions(named[k])) }).then((r) => r.reports || [])));
-  const byName = {};
-  chunks.forEach((ks, ci) => ks.forEach((k, i) => { byName[k] = outs[ci][i]; }));
-  return byName;
+  const reports = {};
+  let botsFiltered = true;
+  const run = (ks, botFilter) =>
+    gaFetch(`/v1beta/properties/${id}:batchRunReports`, { requests: ks.map((k) => withExclusions(named[k], botFilter)) });
+  const runChunk = async (ks) => {
+    let out;
+    try {
+      out = await run(ks, true);
+    } catch (err) {
+      if (err.status !== 400 || !ks.some((k) => named[k].visits)) throw err;
+      out = await run(ks, false);
+      botsFiltered = false;
+    }
+    ks.forEach((k, i) => { reports[k] = (out.reports || [])[i]; });
+  };
+  const next = async () => {
+    while (chunks.length) await runChunk(chunks.shift());
+  };
+  await Promise.all(Array.from({ length: PARALLEL_BATCHES }, next));
+  return { reports, botsFiltered };
 }
 
 /** The GA property's time zone, so "today" here matches GA's "today". Kept in KV for a week. */
@@ -298,7 +348,7 @@ async function propertyTimeZone(id) {
  * the day-by-day chart both read from it.
  */
 async function dailySeries(id, fresh) {
-  const key = "analytics:v2:daily";
+  const key = "analytics:v3:daily";
   if (!fresh) {
     const cached = await GIFTS_CACHE.get(key, "json");
     if (cached) return cached;
@@ -306,8 +356,8 @@ async function dailySeries(id, fresh) {
   const today = todayIn(await propertyTimeZone(id));
   const start = addDays(today, -(SERIES_DAYS - 1));
   const dateRanges = [{ startDate: `${SERIES_DAYS - 1}daysAgo`, endDate: "today" }];
-  const r = await runReports(id, {
-    visits: { dateRanges, dimensions: [{ name: "date" }], metrics: [{ name: "activeUsers" }] },
+  const { reports: r, botsFiltered } = await runReports(id, {
+    visits: { visits: true, dateRanges, dimensions: [{ name: "date" }], metrics: [{ name: "activeUsers" }] },
     events: { dateRanges, dimensions: [{ name: "date" }, { name: "eventName" }], metrics: [{ name: "eventCount" }, { name: "totalUsers" }],
       dimensionFilter: inList("eventName", DAILY_EVENTS) },
     results: { dateRanges, dimensions: [{ name: "date" }], metrics: [{ name: "screenPageViews" }],
@@ -326,7 +376,7 @@ async function dailySeries(id, fresh) {
     if (v.eventName === "gift_open") d.opens = v.eventCount;
     if (v.eventName === "gift_buy_click") d.storeClicks = v.eventCount;
   }
-  const series = { start, today, rows: fillDays(Object.values(days), start, today) };
+  const series = { start, today, botsFiltered, rows: fillDays(Object.values(days), start, today) };
   await GIFTS_CACHE.put(key, JSON.stringify(series), { expirationTtl: REPORT_TTL_S });
   return series;
 }
@@ -345,19 +395,19 @@ async function buildReport(days, fresh) {
 
   const buyClicks = eq("eventName", "gift_buy_click");
   const named = {
-    totals: { dateRanges: both, metrics: [{ name: "activeUsers" }, { name: "sessions" }] },
+    totals: { visits: true, dateRanges: both, metrics: [{ name: "activeUsers" }, { name: "sessions" }] },
     events: { dateRanges: both, dimensions: [{ name: "eventName" }], metrics: [{ name: "eventCount" }, { name: "totalUsers" }],
       dimensionFilter: inList("eventName", COUNT_EVENTS) },
     results: { dateRanges: both, dimensions: [{ name: "pagePath" }], metrics: [{ name: "screenPageViews" }, { name: "userEngagementDuration" }, { name: "activeUsers" }],
       dimensionFilter: begins("pagePath", "/results") },
-    sources: { dateRanges: current, dimensions: [{ name: "sessionSource" }], metrics: [{ name: "sessions" }, { name: "engagedSessions" }],
+    sources: { visits: true, dateRanges: current, dimensions: [{ name: "sessionSource" }], metrics: [{ name: "sessions" }, { name: "engagedSessions" }],
       orderBys: [{ metric: { metricName: "sessions" }, desc: true }], limit: 10 },
     sourceClicks: { dateRanges: current, dimensions: [{ name: "sessionSource" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks },
     // The top-10 sources table can leave the email out, so its visits get their own report.
-    emailVisits: { dateRanges: current, metrics: [{ name: "sessions" }], dimensionFilter: eq("sessionSource", EMAIL_SOURCE) },
-    devices: { dateRanges: current, dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "sessions" }] },
+    emailVisits: { visits: true, dateRanges: current, metrics: [{ name: "sessions" }], dimensionFilter: eq("sessionSource", EMAIL_SOURCE) },
+    devices: { visits: true, dateRanges: current, dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "sessions" }] },
     deviceClicks: { dateRanges: current, dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks },
-    newVsReturning: { dateRanges: current, dimensions: [{ name: "newVsReturning" }], metrics: [{ name: "activeUsers" }] },
+    newVsReturning: { visits: true, dateRanges: current, dimensions: [{ name: "newVsReturning" }], metrics: [{ name: "activeUsers" }] },
   };
   const byEvent = (param, eventName, extra = {}) => ({
     dateRanges: current, dimensions: [{ name: `customEvent:${param}` }], metrics: [{ name: "eventCount" }],
@@ -401,7 +451,9 @@ async function buildReport(days, fresh) {
   if (has("interest")) named.interests = byEvent("interest", "quiz_interest");
   if (has("results_band")) named.resultsBands = byEvent("results_band", "results_view");
 
-  const [r, series, funnel, giftNames] = await Promise.all([runReports(id, named), dailySeries(id, fresh), funnelReport(id, [range]), liveGiftNames()]);
+  // The daily series waits its turn, so at most two batches and the funnel are with GA at once.
+  const [{ reports: r, botsFiltered }, funnel, giftNames] = await Promise.all([runReports(id, named), funnelReport(id, [range]), liveGiftNames()]);
+  const series = await dailySeries(id, fresh);
 
   const t = byRange(rows(r.totals));
   const e = byRange(rows(r.events));
@@ -451,6 +503,7 @@ async function buildReport(days, fresh) {
   const trendFrom = addDays(series.today, -(days - 1));
   return {
     days, generatedAt: new Date().toISOString(), today: series.today, missingDims,
+    botsFiltered: botsFiltered && series.botsFiltered !== false,
     totals: now.totals, events: now.events, results: now.results,
     kpis: { current: kpis(now), previous: kpis(before) },
     takeaways: takeaways({ days, current: now, previous: before, funnel: funnelOut, sources, shareRecipients }),

@@ -3,6 +3,8 @@
  * Checks the pure math behind the /review Analytics tab (src/data/insights.ts)
  * on hand-made cases: KPI changes, the takeaways, the before/after windows
  * around site changes, the per-gift lists (opened, seen, clicked), and sharing.
+ * Also runs the worker behind the tab (workers-site/analytics.js) against a
+ * stand-in for Google, to check which reports leave out bots.
  *
  *   node scripts/check-insights.mjs
  *
@@ -11,6 +13,7 @@
  */
 import { build } from "esbuild";
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import os from "node:os";
@@ -399,6 +402,102 @@ check("takeaways: the share sentence joins the list only when it qualifies", () 
   assert.equal(t.length, 4);
   assert.match(t[3], /^People shopping for a partner/);
   assert.equal(I.takeaways({ ...base, shareRecipients: null }).length, 3);
+});
+
+/* ---------- the worker's GA requests (workers-site/analytics.js) ---------- */
+
+// Runs /api/analytics against a stand-in for Google that records every report
+// request and can refuse some of them.
+const workerOut = path.join(path.dirname(out), "analytics.mjs");
+await build({ entryPoints: [path.join(root, "workers-site/analytics.js")], bundle: true, format: "esm", platform: "node", outfile: workerOut, logLevel: "error" });
+const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
+globalThis.GA_SERVICE_ACCOUNT = JSON.stringify({ client_email: "test@example.com", private_key: privateKey });
+globalThis.GA_PROPERTY_ID = "1";
+const W = await import(workerOut);
+const hasBotFilter = (req) => JSON.stringify(req.dimensionFilter).includes('"landingPage"');
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+
+async function runWorker(refuse = () => null) {
+  const kv = {};
+  globalThis.GIFTS_CACHE = {
+    get: async (k, opts) => (kv[k] == null ? null : opts === "json" ? JSON.parse(kv[k]) : kv[k]),
+    put: async (k, v) => { kv[k] = v; },
+  };
+  const batches = [];
+  const funnels = [];
+  let inFlight = 0;
+  let peak = 0;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.includes("script.google.com")) return json({ ok: true });
+    if (u.includes("oauth2")) return json({ access_token: "t", expires_in: 3600 });
+    if (u.includes("/metadata")) return json({ dimensions: ["gift_name", "source", "destination", "method", "recipient"].map((d) => ({ apiName: `customEvent:${d}` })) });
+    if (u.includes("runFunnelReport")) {
+      funnels.push(JSON.parse(init.body));
+      return json({ funnelTable: { rows: [{ dimensionValues: [{ value: "1. Visited" }], metricValues: [{ value: "7" }] }] } });
+    }
+    if (u.includes(":batchRunReports")) {
+      const { requests } = JSON.parse(init.body);
+      peak = Math.max(peak, ++inFlight);
+      await new Promise((r) => setTimeout(r, 2));
+      inFlight--;
+      const no = refuse(requests, batches.length);
+      batches.push(requests);
+      if (no) return json({ error: { message: no.message } }, no.status);
+      return json({ reports: requests.map((req) => ({
+        dimensionHeaders: [], metricHeaders: req.metrics, rows: req.dimensions ? [] : [{ dimensionValues: [], metricValues: req.metrics.map(() => ({ value: hasBotFilter(req) ? "80" : "100" })) }],
+      })) });
+    }
+    return json({ timeZone: "America/New_York" });
+  };
+  try {
+    const request = new Request("https://giftpicker.io/api/analytics?days=30&fresh=1", { headers: { "x-review-secret": "test" } });
+    const res = await W.serveAnalytics(request, new URL(request.url));
+    return { body: await res.json(), requests: batches.flat(), batches, funnels, peak };
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+const eventNames = (req) => JSON.stringify(req.dimensionFilter).includes('"eventName"');
+
+const normal = await runWorker();
+check("bot filter: only the six visitor and visit reports carry it", () => {
+  assert.equal(normal.body.ok, true, normal.body.detail);
+  const filtered = normal.requests.filter(hasBotFilter);
+  const shape = (r) => [(r.dimensions || []).map((d) => d.name).join("+") || "total", r.metrics.map((m) => m.name).join("+")].join(": ");
+  assert.deepEqual(filtered.map(shape).sort(), [
+    "date: activeUsers", "deviceCategory: sessions", "newVsReturning: activeUsers", "sessionSource: sessions+engagedSessions", "total: activeUsers+sessions", "total: sessions",
+  ]);
+  assert.ok(!filtered.some(eventNames), "never on quizzes, opens, or store clicks");
+  assert.ok(!normal.funnels.some(hasBotFilter), "the funnel already starts from page views");
+  assert.equal(normal.body.botsFiltered, true);
+  assert.equal(normal.body.kpis.current.visitors, 80);
+});
+
+check("bot filter: internal flags never reach Google", () => {
+  for (const req of normal.requests) assert.ok(!("visits" in req) && !("allHosts" in req));
+});
+
+check("reports run at most two batches at a time", () => assert.ok(normal.peak <= 2, `peak ${normal.peak}`));
+
+const refused = await runWorker((reqs) => (reqs.some(hasBotFilter) ? { status: 400, message: "landingPage is not compatible" } : null));
+check("bot filter: when GA rejects it, visitors come back unfiltered and the page says so", () => {
+  assert.equal(refused.body.ok, true, refused.body.detail);
+  assert.equal(refused.body.botsFiltered, false);
+  assert.equal(refused.body.kpis.current.visitors, 100);
+});
+
+const busy = await runWorker((_, n) => (n === 0 ? { status: 429, message: "Exhausted concurrent requests quota. Please wait." } : null));
+check("a busy answer from GA is retried with the filter still on", () => {
+  assert.equal(busy.body.ok, true, busy.body.detail);
+  assert.equal(busy.body.botsFiltered, true);
+});
+
+const down = await runWorker(() => ({ status: 429, message: "Exhausted property tokens per day." }));
+check("a used-up daily quota is an error, not a silent drop of the filter", () => {
+  assert.equal(down.body.ok, false);
+  assert.match(down.body.detail, /tokens per day/);
 });
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nAll checks passed");
