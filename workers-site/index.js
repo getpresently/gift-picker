@@ -41,6 +41,19 @@ const SLIM_FIELDS = ["row_id", "Gift", "Brand", "Description", "PhotoAddress", "
 const PUBLIC_FIELDS = [...SLIM_FIELDS, "Age", "Type", "Interests", "Primary interest", "Relation",
                        "Occasion", "Gender", "Twin group", "Status", "Review status"];
 
+/**
+ * The sheet's "Date updated" as YYYY-MM-DD, for the sitemap's lastmod, or null
+ * when the cell is blank, isn't a date, or is in the future. A guessed date
+ * would teach search engines to ignore the real ones, so there is no fallback.
+ */
+function updatedDay(row) {
+  const day = String(row["Date updated"] ?? "").match(/^(\d{4}-\d{2}-\d{2})(?:T|$)/)?.[1];
+  if (!day) return null;
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
+  return day <= new Date().toISOString().slice(0, 10) ? day : null;
+}
+
 const AMAZON_TAG = "dalia0f8-20";
 const ASIN_RE = /\/(?:dp|gp\/product|gp\/aw\/d|exec\/obidos\/ASIN|o\/ASIN)\/([A-Z0-9]{10})(?:[/?&#]|$)/i;
 
@@ -248,6 +261,9 @@ async function refreshGifts() {
   const rows = all.filter(isLive).map((r) => {
     const slim = {};
     for (const k of SLIM_FIELDS) if (r[k] !== undefined && r[k] !== "") slim[k] = r[k];
+    // Only for the sitemap: not in SLIM_FIELDS, so it never reaches the public feed.
+    const updated = updatedDay(r);
+    if (updated) slim.updated = updated;
     return slim;
   });
   if (!rows.length) throw new Error("gifts fetch returned no live rows");
@@ -679,7 +695,7 @@ function buildSitemap(rows) {
   const urls = [{ loc: `${SITE_ORIGIN}/` }, { loc: `${SITE_ORIGIN}/brands` }, { loc: `${SITE_ORIGIN}/thanks` }, { loc: `${SITE_ORIGIN}/gift-swap` }, { loc: `${SITE_ORIGIN}/gift-swap/faq` }]
     .concat(POSTS.length ? [{ loc: `${SITE_ORIGIN}/blog`, lastmod: POSTS.map(postDate).sort().pop() }] : [])
     .concat(POSTS.map((p) => ({ loc: `${SITE_ORIGIN}/blog/${p.slug}`, lastmod: postDate(p) })))
-    .concat((rows || []).map((g) => ({ loc: `${SITE_ORIGIN}/gift/${g.row_id}` })));
+    .concat((rows || []).map((g) => ({ loc: `${SITE_ORIGIN}/gift/${g.row_id}`, lastmod: g.updated })));
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -690,7 +706,7 @@ function buildSitemap(rows) {
   );
 }
 
-/** /sitemap.xml: static routes, the blog, and one entry per live gift, prebuilt in KV. */
+/** /sitemap.xml: static routes, the blog, and one entry per live gift with the day its sheet row last changed, prebuilt in KV. */
 async function serveSitemap(event) {
   let body = null;
   try {

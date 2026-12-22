@@ -2,8 +2,8 @@
 /**
  * Checks what crawlers get for the blog. Bundles the Cloudflare worker
  * (workers-site/index.js) with stand-ins for its static assets (index.html) and
- * its gift cache (filled from the live catalog), then requests /blog, every
- * post, an unknown post, and /sitemap.xml as Googlebot. For each post it checks:
+ * its gift cache (filled from the live catalog), then requests /, /quiz, /blog,
+ * every post, an unknown post, and /sitemap.xml as Googlebot. For each post it checks:
  * the title tag and meta description; canonical, robots, Open Graph and Twitter
  * tags; JSON-LD that parses into a BlogPosting, a BreadcrumbList, and an ItemList
  * of linked gifts; one H1 and an H2 per section; every paragraph, list item, and
@@ -67,8 +67,10 @@ globalThis.GIFTS_CACHE = {
   },
 };
 let handler;
+let cron;
 globalThis.addEventListener = (type, fn) => {
   if (type === "fetch") handler = fn;
+  if (type === "scheduled") cron = fn;
 };
 await import(pathToFileURL(workerOut).href);
 
@@ -210,6 +212,31 @@ for (const post of P.POSTS) {
   }
   if (!sitemap.includes("<loc>https://giftpicker.io/blog</loc>")) problems.push("sitemap is missing /blog");
   report("/sitemap.xml lists the blog and every post with lastmod", problems);
+}
+
+// The cron's sitemap: each gift's lastmod is its sheet date, and only when that date is real.
+{
+  const row = (id, date) => ({ row_id: id, Gift: `Gift ${id}`, Status: "Live", "Review status": true, ...(date === undefined ? {} : { "Date updated": date }) });
+  const nextYear = `${new Date().getUTCFullYear() + 1}-01-01T05:00:00.000Z`;
+  const data = [
+    row("r1", "2026-09-21T04:00:00.000Z"), row("r2", "2026-12-01"), row("r3", ""), row("r4"), row("r5", "soon"),
+    row("r6", "2026-02-31"), row("r7", nextYear), { ...row("r8", "2026-09-21"), Status: "Retired" },
+  ];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ data }));
+  let done;
+  cron({ waitUntil: (p) => (done = p) });
+  await done;
+  globalThis.fetch = realFetch;
+  const sitemap = (await get("/sitemap.xml")).html;
+  const entry = (id) => sitemap.match(new RegExp(`<url><loc>https://giftpicker.io/gift/${id}</loc>(.*?)</url>`))?.[1];
+  const problems = [];
+  for (const [id, want] of [["r1", "<lastmod>2026-09-21</lastmod>"], ["r2", "<lastmod>2026-12-01</lastmod>"], ["r3", ""], ["r4", ""], ["r5", ""], ["r6", ""], ["r7", ""], ["r8", undefined]]) {
+    if (entry(id) !== want) problems.push(`${id}: ${entry(id)} should be ${want}`);
+  }
+  report("/sitemap.xml dates each gift from the sheet, and leaves out blank, broken, and future dates", problems);
+  const feed = (await get("/api/gifts")).html;
+  report("/api/gifts never carries the sheet's dates", JSON.parse(feed).data.length === 7 && !/updated|2026-/i.test(feed) ? [] : [feed.slice(0, 200)]);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : "\nAll SEO checks passed");
