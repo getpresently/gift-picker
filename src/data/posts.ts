@@ -174,138 +174,138 @@ const ALL_POSTS: Post[] = [
     title: "Cool gifts for teens, sorted by what they're into",
     metaTitle: "Cool gifts for teens by interest · GiftPicker",
     description:
-      "Cool gifts for teens, sorted by what they love: music, photos, gaming, their room, beauty, crafts, skating, books, and snacks, with ideas under $30 too.",
+      "Cool gifts for teens, sorted by what they love: music, photos, gaming, their room, beauty, crafts, sports, books, and snacks, with ideas under $30 too.",
     related: ["holiday-gifts-for-kids-by-age", "gifts-for-your-brother-or-sister", "last-minute-gifts-by-email"],
     published: "2026-12-22",
+    hero: { src: "/blog/hero/cool-gifts-for-teens", alt: "Five friends sitting in a circle at a skate park with their skateboards and backpacks, two of them posing for a selfie on a small camera" },
     intro: [
-      "Teenagers know exactly what they like, and they can spot a gift from the bargain bin before the paper is off. The good news is that you don't need to keep up with every trend to be the cool aunt, uncle, or grandparent! You just need to know what they spend their free time on.",
-      "So we sorted these by interest, from first guitars to snack boxes. Find the one that sounds like your teen, and if two of them do, even better.",
+      "Teenagers know exactly what they like, and they'll be honest about what they don't! The good news is that you don't have to keep up with every trend to get this right. Start with what they do on a free afternoon, and you're most of the way there.",
+      "We sorted these by interest, from first guitars to snack boxes, so find the section that sounds like your teen. If two sound right, you have options!",
     ],
     body: [
-      { kind: "h2", text: "For the one who always has headphones on" },
+      { kind: "h2", text: "Gifts for teens who love music" },
       {
         kind: "p",
         text: "If music is on from the moment they wake up, help them start making some of their own.",
       },
       {
         kind: "p",
-        text: "For the teen who keeps saying they want to learn guitar, Fender's [CD-60S acoustic pack](gift:r639) comes with a gig bag, a strap, picks, spare strings, and a free three-month trial of Fender's online lessons, so they can start the day they open it. For the one who'd rather make beats, Akai's [MPK Mini IV](gift:r752) is a small keyboard with drum pads that plugs into a laptop and comes with more than 1,000 sounds. And for the friend who's in charge of the playlist at every party, the [DDJ-FLX2](gift:r755) is a beginner DJ controller that works with a phone and helps match the tempo from one song to the next.",
+        text: "Fender's [CD-60S acoustic pack](gift:r639) is for the teen who has been teaching themselves on a borrowed guitar. The gig bag, strap, picks, and spare strings are all in the box, along with a free three-month trial of Fender's online lessons. Future producers will love Akai's [MPK Mini IV](gift:r752), a small keyboard with drum pads that plugs into a laptop and has more than 1,000 sounds. And if your teen runs the playlist at every party, the [DDJ-FLX2](gift:r755) is a beginner DJ controller that works with a phone and helps match the tempo from one song to the next.",
       },
       { kind: "gifts", ids: ["r639", "r752", "r755"] },
 
       { kind: "h2", text: "For the one who takes all the photos" },
       {
         kind: "p",
-        text: "Their camera roll is already full, so a camera that uses real film feels like something new.",
+        text: "Film is a fun change for anyone with thousands of photos on their phone!",
       },
       {
         kind: "p",
-        text: "For the teen who covers their wall in pictures of friends, the [Polaroid Now starter set](gift:r371) includes the camera and a pack of film, so the first photos can happen at the party. For the one who loves the look of old family albums, Kodak's [Ektar H35N](gift:r446) is a reusable film camera that fits 72 photos on a 36-shot roll. Pick up a roll of 35mm film to go with it, and offer to cover the first round of developing.",
+        text: "The [Polaroid Now starter set](gift:r371) is great for the friend who documents every sleepover. It comes with a pack of film, so they can start shooting right away. Kodak's [Ektar H35N](gift:r446) suits a teen who loves the look of old family albums: it's a reusable film camera that gets 72 photos out of a single roll. Pick up some 35mm film to go with it, and offer to cover the first round of developing.",
       },
       { kind: "gifts", ids: ["r371", "r446"] },
 
-      { kind: "h2", text: "For the gamer" },
+      { kind: "h2", text: "Gifts for teen gamers" },
       {
         kind: "p",
-        text: "Before you buy a game or a console, ask a parent what they already play on. It saves everyone a return!",
+        text: "Before you buy anything, ask a parent what they play on. It saves everyone a return!",
       },
       {
         kind: "p",
-        text: "For the teen who shares the living room TV with the whole family, the [Nintendo Switch Lite](gift:r205) is a handheld console that's all theirs, on the bus or on a long car ride. For the one who can tell you the history of every game they love, [EarthBound](gift:r1293) by Ken Baumann is a short paperback about the odd little role-playing game that flopped in the US and became a cult classic years later.",
+        text: "If they're always waiting for a turn on the living room TV, the [Nintendo Switch Lite](gift:r205) is a handheld console they don't have to share. Already have a Switch in the house? An eShop gift card lets them pick their next game. Teens who play on a computer will get more use out of 8BitDo's [Ultimate 2C controller](gift:r394), which works with Windows and Android, comes in mint, peach, or green, and costs about $20.",
       },
-      { kind: "gifts", ids: ["r205", "r1293"] },
+      { kind: "gifts", ids: ["r205", "r394"] },
 
-      { kind: "h2", text: "For the one redecorating their room" },
+      { kind: "h2", text: "For a bedroom makeover" },
       {
         kind: "p",
-        text: "A teenager's bedroom is where they do their homework, see their friends, and hide from their siblings, so anything that makes it nicer gets used every day.",
+        text: "A teenager's room is where they do homework, see their friends, and hide from their siblings, so a cozy upgrade will get plenty of use.",
       },
       {
         kind: "p",
-        text: "For the teen who has friends sleep over most weekends, the [Cloud Nine shag rug](gift:r175) makes the floor soft enough to camp out on, and it starts at 3 by 5 feet for smaller rooms. For the one who does homework in bed no matter how nice their desk is, Pottery Barn's [sherpa backrest pillow](gift:r174) props them up, and the cover comes off to clean. For the one who shoots paper balls at the trash can, SKLZ's [over-the-door hoop](gift:r904) has a rim that snaps back like a real one, and it hangs up without any tools.",
+        text: "Friends over every weekend? The [Cloud Nine shag rug](gift:r175) makes the floor soft enough to camp out on, and it starts at 3 by 5 feet for smaller rooms. Pottery Barn's [sherpa backrest pillow](gift:r174) is for the teen who does homework in bed no matter how nice their desk is, and the cover comes off to clean. Anyone who treats the laundry basket like a basketball hoop needs SKLZ's [over-the-door hoop](gift:r904). It has a rim that snaps back like a real one, and it hangs up without any tools.",
       },
       { kind: "gifts", ids: ["r175", "r174", "r904"] },
 
-      { kind: "h2", text: "For the one who loves getting ready" },
+      { kind: "h2", text: "Gifts for teens who love beauty" },
       {
         kind: "p",
-        text: "Beauty is personal, so sets are a safe way to go. They get to try a few and find a favorite.",
+        text: "Sets are great here, because they can try a few and pick a favorite.",
       },
       {
         kind: "p",
-        text: "For the teen with a lip balm in every pocket, Summer Fridays' [Neapolitan Lip Trio](gift:r438) has three full-size balms in vanilla, chocolate, and strawberry shades. For the one who wears a different scent every day, Sol de Janeiro's [perfume mist set](gift:r440) comes with three mists for hair and body, so they can switch it up.",
+        text: "Summer Fridays' [Neapolitan Lip Trio](gift:r438) is made for anyone with a lip balm in every pocket, with three full-size balms in vanilla, chocolate, and strawberry shades. Does your teen wear a different scent every day? Sol de Janeiro's [perfume mist set](gift:r440) has three to choose from, for hair and body. And if they've been eyeing the fancy counter at the mall, Dior's [Lip Glow Oil](gift:r442) is a cherry gloss that feels like a big deal at $42.",
       },
-      { kind: "gifts", ids: ["r438", "r440"] },
+      { kind: "gifts", ids: ["r438", "r440", "r442"] },
 
-      { kind: "h2", text: "For the one who's always making something" },
+      { kind: "h2", text: "For the crafty one" },
       {
         kind: "p",
-        text: "These are good for a rainy weekend, and they all end with something they made themselves.",
+        text: "Each of these fills a rainy weekend and leaves them with something to show off.",
       },
       {
         kind: "p",
-        text: "For the teen who hangs charms on everything they own, BaubleBar's [bead kit](gift:r1283) has 275 beads and letters, enough for six bag charms, so there's plenty to share with friends. For the patient one, Harrisville Designs' [LapLoom kit](gift:r721) comes with a wooden loom, wool yarn, and illustrated instructions for a first wall hanging or small purse. For the one who loves tiny things, Rolife's [book nook kit](gift:r738) builds into a miniature street with working lights that slides in between the books on a shelf. It takes about seven hours, so it's a nice one to do together.",
+        text: "BaubleBar's [bead kit](gift:r1283) is for the teen with charms hanging off every bag. It has 275 beads and letters, enough for six bag charms, so there's plenty to share with friends. If they've already tried knitting or crochet, Harrisville Designs' [LapLoom kit](gift:r721) is a good next step, with a wooden loom, wool yarn, and illustrated instructions for a first wall hanging or small purse. Fans of all things tiny will love Rolife's [book nook kit](gift:r738), a miniature street with working lights that slides in between the books on a shelf. It takes about seven hours, so it's a nice one to do together.",
       },
       { kind: "gifts", ids: ["r1283", "r721", "r738"] },
 
-      { kind: "h2", text: "For the one who's never home" },
+      { kind: "h2", text: "For the teen who's never home" },
       {
         kind: "p",
-        text: "Between practice, friends, and a part-time job, some teens only come home to eat and sleep.",
+        text: "Some teens are hardly around between practice, friends, and work, so give them something that goes along for the ride.",
       },
       {
         kind: "p",
-        text: "For the teen who wants to get around on their own, Penny's [22-inch cruiser](gift:r1205) is light enough to carry into school and made for rolling down the block. Add a helmet if they don't have one. For the one who lives out of a gym bag, BÉIS's [Sport Duffle Backpack](gift:r1223) fits in a locker and has backpack straps that tuck away, so it also works for a weekend at a friend's.",
+        text: "BÉIS's [Sport Duffle Backpack](gift:r1223) is for the one who lives out of a gym bag. It fits in a locker, and the backpack straps tuck away when they'd rather carry it over a shoulder. If their pockets are always overflowing, lululemon's [Everywhere Belt Bag](gift:r426) keeps their phone, keys, and cards in one place.",
       },
-      { kind: "gifts", ids: ["r1205", "r1223"] },
+      { kind: "gifts", ids: ["r1223", "r426"] },
 
-      { kind: "h2", text: "For the one with a book in their bag" },
+      { kind: "h2", text: "Good reads for teens" },
       {
         kind: "p",
-        text: "If you're not sure what they've read, skip the bestsellers and go with a subject they love.",
+        text: "Not sure what they've already read? Go with a subject they love.",
       },
       {
         kind: "p",
-        text: "For the teen who loves puzzles, the young adult edition of [The Code Book](gift:r1300) tells the story of secret codes, from ancient ciphers to the encryption on their phone. For the one who likes their science fiction a little dark, M.T. Anderson's [Feed](gift:r1301) is set in a future where everyone has the internet wired into their brain. And for the sneakerhead, Taschen's [Sneaker Freaker](gift:r1210) is a thick little encyclopedia of rare pairs and the stories behind them.",
+        text: "Puzzle lovers will like the young adult edition of [The Code Book](gift:r1300), which tells the story of secret codes, from ancient ciphers to modern encryption. M.T. Anderson's [Feed](gift:r1301) is for the reader who likes their science fiction a little dark. It's set in a future where everyone has the internet wired into their brain! And if there's a sneakerhead in the family, Taschen's [Sneaker Freaker](gift:r1210) is a compact encyclopedia of rare pairs and the stories behind them.",
       },
       { kind: "gifts", ids: ["r1300", "r1301", "r1210"] },
 
-      { kind: "h2", text: "For the one who's always hungry" },
+      { kind: "h2", text: "Gifts for teens who like to cook (or just eat)" },
       {
         kind: "p",
-        text: "You know the one. They've eaten dinner, and they're back in the kitchen an hour later.",
+        text: "Some teens are back in the kitchen an hour after dinner, and we respect that.",
       },
       {
         kind: "p",
-        text: "For the teen who likes to cook, [Cooking with Marshmello](gift:r696) is the DJ's own cookbook, with 75 easy recipes like matcha bubble tea and hot chip onion rings, plus videos they can follow along with. For the one who'll try anything once, Bokksu's [Japanese snack box](gift:r470) has 20 or so snacks and a tea from family makers across Japan, with a guide to each one.",
+        text: "[Cooking with Marshmello](gift:r696) is a fun first cookbook for a teen who'd like to make their own snacks. It's by the DJ, with 75 easy recipes like matcha bubble tea and Flamin' Hot mozzarella onion rings, plus videos to follow along with. If yours will try anything once, Bokksu's [Japanese snack box](gift:r470) brings 20 or so snacks and a tea from family makers across Japan, with a guide to each one. It's a monthly subscription, so check how many months you're signing up for.",
       },
       { kind: "gifts", ids: ["r696", "r470"] },
 
       { kind: "h2", text: "Small gifts for teens, under $30" },
       {
         kind: "p",
-        text: "A small gift can still feel picked just for them. The Code Book and Feed are both under $15, and these two are easy to mail.",
+        text: "There's plenty to love at this price! The Code Book, Feed, and the 8BitDo controller all come in under $20, and these two are easy to mail.",
       },
       {
         kind: "p",
-        text: "For the teen who'd rather be on a trail, Parks Project's [Zion hat](gift:r1288) has a retro national park patch on the front. For the one who grew up on Lilo & Stitch, this [Angel and Stitch patch](gift:r1290) from Stoney Clover Lane dresses up a backpack or a jean jacket.",
+        text: "Parks Project's [Zion hat](gift:r1288) has a retro national park patch on the front, for the teen who'd rather be on a trail. If they grew up on Lilo & Stitch, Stoney Clover Lane's [Angel and Stitch patch](gift:r1290) dresses up a backpack or a jean jacket.",
       },
       { kind: "gifts", ids: ["r1288", "r1290"] },
 
       { kind: "h2", text: "How much to spend on a teenager" },
       {
         kind: "p",
-        text: "For a niece, nephew, or family friend, $25 to $50 is plenty. The mini hoop, the bead kit, the book nook, the sneaker book, and the snack box all land in that range. For a big birthday or a graduation, a few relatives can go in together on the guitar, the Switch Lite, or the DJ controller.",
+        text: "Most aunts, uncles, and family friends spend somewhere around $25 to $50. The mini hoop, the bead kit, the belt bag, the sneaker book, and the Dior gloss all land in that range. For a big birthday or a graduation, a few relatives can go in together on the guitar, the Switch Lite, or the DJ controller.",
       },
 
       { kind: "h2", text: "A few tips before you buy" },
       {
         kind: "list",
         items: [
-          "Ask a parent or a sibling first. They'll know what your teen already has, and what they've been hinting at.",
-          "Include a gift receipt, and tell them you won't mind if they use it.",
-          "If they need something to go with it, like film, batteries, or a helmet, wrap that too.",
-          "Shopping for their younger brothers and sisters as well? Our [gifts for kids by age](/blog/holiday-gifts-for-kids-by-age) start with babies.",
+          "A brother or sister usually knows what they've been hinting at, and what they already have.",
+          "If the gift needs something to go with it, like film or batteries, wrap that too.",
+          "Shopping for younger kids as well? Our [gifts for kids by age](/blog/holiday-gifts-for-kids-by-age) start with toddlers and have more ideas for teens.",
         ],
       },
     ],
