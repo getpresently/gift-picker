@@ -180,7 +180,7 @@ const ALL_POSTS: Post[] = [
     hero: { src: "/blog/hero/cool-gifts-for-teens", alt: "Five friends sitting in a circle at a skate park with their skateboards and backpacks, two of them posing for a selfie on a small camera" },
     intro: [
       "Teenagers know exactly what they like, and they'll be honest about what they don't! The good news is that you don't have to keep up with every trend to get this right. Start with what they do on a free afternoon, and you're most of the way there.",
-      "We sorted these by interest, from first guitars to snack boxes, so find the section that sounds like your teen. If two sound right, you have options!",
+      "We sorted these by interest, from beat makers to snack boxes, so find the section that sounds like your teen. If two sound right, you have options!",
     ],
     body: [
       { kind: "h2", text: "Gifts for teens who love music" },
@@ -190,9 +190,9 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "Fender's [CD-60S acoustic pack](gift:r639) is for the teen who has been teaching themselves on a borrowed guitar. The gig bag, strap, picks, and spare strings are all in the box, along with a free three-month trial of Fender's online lessons. Future producers will love Akai's [MPK Mini IV](gift:r752), a small keyboard with drum pads that plugs into a laptop and has more than 1,000 sounds. And if your teen runs the playlist at every party, the [DDJ-FLX2](gift:r755) is a beginner DJ controller that works with a phone and helps match the tempo from one song to the next.",
+        text: "Future producers will love Akai's [MPK Mini IV](gift:r752), a small keyboard with drum pads that plugs into a laptop and has more than 1,000 sounds. If your teen runs the playlist at every party, the [DDJ-FLX2](gift:r755) is a beginner DJ controller that works with a phone and helps match the tempo from one song to the next. And Fender's [CD-60S acoustic pack](gift:r639) is for the teen who has been teaching themselves on a borrowed guitar. The gig bag, strap, picks, and spare strings are all in the box, along with a free three-month trial of Fender's online lessons.",
       },
-      { kind: "gifts", ids: ["r639", "r752", "r755"] },
+      { kind: "gifts", ids: ["r752", "r755", "r639"] },
 
       { kind: "h2", text: "For the one who takes all the photos" },
       {
@@ -201,7 +201,7 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "The [Polaroid Now starter set](gift:r371) is great for the friend who documents every sleepover. It comes with a pack of film, so they can start shooting right away. Kodak's [Ektar H35N](gift:r446) suits a teen who loves the look of old family albums: it's a reusable film camera that gets 72 photos out of a single roll. Pick up some 35mm film to go with it, and offer to cover the first round of developing.",
+        text: "The [Polaroid Now starter set](gift:r371) is great for the teen who documents every sleepover. It comes with a pack of film, so they can start shooting right away. Kodak's [Ektar H35N](gift:r446) suits a teen who loves the look of old family albums: it's a reusable film camera that gets 72 photos out of a single roll. Pick up some 35mm film to go with it, and offer to cover the first round of developing.",
       },
       { kind: "gifts", ids: ["r371", "r446"] },
 
@@ -212,9 +212,9 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "If they're always waiting for a turn on the living room TV, the [Nintendo Switch Lite](gift:r205) is a handheld console they don't have to share. Already have a Switch in the house? An eShop gift card lets them pick their next game. Teens who play on a computer will get more use out of 8BitDo's [Ultimate 2C controller](gift:r394), which works with Windows and Android, comes in mint, peach, or green, and costs about $20.",
+        text: "Does your teen sleep through every alarm? Nintendo's [Alarmo](gift:r846) wakes them up with music and sound effects from games like Super Mario Odyssey and Zelda: Breath of the Wild. For anyone who plays on a computer, 8BitDo's [Ultimate 2C controller](gift:r394) works with Windows and Android, comes in mint, peach, or green, and costs about $20. And if they already have a Switch, an eShop gift card lets them pick their next game.",
       },
-      { kind: "gifts", ids: ["r205", "r394"] },
+      { kind: "gifts", ids: ["r846", "r394"] },
 
       { kind: "h2", text: "For a bedroom makeover" },
       {
@@ -256,9 +256,9 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "BÉIS's [Sport Duffle Backpack](gift:r1223) is for the one who lives out of a gym bag. It fits in a locker, and the backpack straps tuck away when they'd rather carry it over a shoulder. If their pockets are always overflowing, lululemon's [Everywhere Belt Bag](gift:r426) keeps their phone, keys, and cards in one place.",
+        text: "BÉIS's [Sport Duffle Backpack](gift:r1223) is for the one who lives out of a gym bag. It fits in a locker, and the backpack straps tuck away when they'd rather carry it over a shoulder. If their plans usually involve a park or an outdoor concert, Matador's [Pocket Blanket](gift:r936) gives them a dry place to sit, then folds into a pouch small enough for a jacket pocket.",
       },
-      { kind: "gifts", ids: ["r1223", "r426"] },
+      { kind: "gifts", ids: ["r1223", "r936"] },
 
       { kind: "h2", text: "Good reads for teens" },
       {
@@ -296,7 +296,7 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "How much to spend on a teenager" },
       {
         kind: "p",
-        text: "Most aunts, uncles, and family friends spend somewhere around $25 to $50. The mini hoop, the bead kit, the belt bag, the sneaker book, and the Dior gloss all land in that range. For a big birthday or a graduation, a few relatives can go in together on the guitar, the Switch Lite, or the DJ controller.",
+        text: "Most aunts, uncles, and family friends spend somewhere around $25 to $50. The mini hoop, the bead kit, the Pocket Blanket, the sneaker book, and the Dior gloss all land in that range. For a big birthday or a graduation, a few relatives can go in together on the guitar, the DJ controller, or the Polaroid set.",
       },
 
       { kind: "h2", text: "A few tips before you buy" },
