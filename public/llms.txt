@@ -14,7 +14,7 @@
 
 ## Gift pages
 
-Every gift has a permanent, indexable page at https://giftpicker.io/gift/{id} (more than 500 live pages, listed in the sitemap). Each page contains the gift's name and brand, a description, its price or price range, a product photo, a direct buy link (to the brand's site or Amazon, tagged as an affiliate link where applicable), and schema.org Product structured data (name, description, image, brand, and price where available).
+Every gift has a permanent, indexable page at https://giftpicker.io/gift/{id} (about 1,000 live pages, listed in the sitemap). Each page contains the gift's name and brand, a description, its price or price range, a product photo, a direct buy link (to the brand's site or Amazon, tagged as an affiliate link where applicable), and schema.org Product structured data (name, description, image, brand, and price where available).
 
 ## Key pages
 
