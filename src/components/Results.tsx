@@ -310,7 +310,7 @@ export function Results() {
   return (
     <div style={{ background: "#FBF1E1", minHeight: "100vh", position: "relative", overflowAnchor: "none" }}>
       <div style={{ position: "relative", minHeight: "100vh" }}>
-        <AmbientGlow variant="results" />
+        <AmbientGlow variant="results" tops={isMobile ? [150, 900] : [120, 715]} />
 
         <SiteHeader nav={false} onLogoClick={goHome}>
           {flaggedCount > 0 && (
@@ -437,7 +437,7 @@ export function Results() {
           </div>
 
           {/* States: loading, error, empty, results */}
-          {(loading || refreshing) && <LoadingState tall={refreshing} />}
+          {(loading || refreshing) && <LoadingState refreshing={refreshing} />}
           {!loading && !refreshing && error && <ErrorState message={error} onRetry={() => window.location.reload()} />}
           {!loading && !refreshing && !error && picks.length === 0 && (
             <EmptyState onRestart={restart} onRequestMore={handleRequestMore} requestSent={requestSent} answers={answers} />
@@ -653,8 +653,9 @@ export function Results() {
   );
 }
 
-// While picks update, `tall` holds the page's height so the footer doesn't jump up.
-function LoadingState({ tall = false }: { tall?: boolean }) {
+// Holds about a screen of height, so the footer doesn't jump down when the first
+// picks arrive, or up while picks update (`refreshing`).
+function LoadingState({ refreshing = false }: { refreshing?: boolean }) {
   return (
     <div
       style={{
@@ -663,7 +664,7 @@ function LoadingState({ tall = false }: { tall?: boolean }) {
         alignItems: "center",
         gap: 8,
         padding: "48px 0",
-        minHeight: tall ? "70vh" : undefined,
+        minHeight: refreshing ? "70vh" : "100vh",
       }}
     >
       <div

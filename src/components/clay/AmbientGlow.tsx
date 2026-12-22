@@ -31,11 +31,16 @@ const blobs: Record<Variant, CSSProperties[]> = {
   ],
 };
 
-export function AmbientGlow({ variant = "landing" }: { variant?: Variant }) {
+/**
+ * Blobs sit at a share of the page's height, so on a page that starts short and
+ * grows when its content loads they would slide. Such a page passes `tops`:
+ * fixed offsets in px for the first blobs, matching where they sit once loaded.
+ */
+export function AmbientGlow({ variant = "landing", tops = [] }: { variant?: Variant; tops?: number[] }) {
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 0 }}>
       {blobs[variant].map((s, i) => (
-        <div key={i} style={{ position: "absolute", borderRadius: "50%", ...s }} />
+        <div key={i} style={{ position: "absolute", borderRadius: "50%", ...s, ...(tops[i] === undefined ? null : { top: tops[i] }) }} />
       ))}
     </div>
   );

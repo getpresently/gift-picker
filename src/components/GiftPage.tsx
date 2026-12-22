@@ -85,7 +85,7 @@ export function GiftPage() {
   return (
     <div style={{ background: "#FBF1E1", minHeight: "100vh", position: "relative" }}>
       <div style={{ position: "relative", minHeight: "100vh" }}>
-        <AmbientGlow variant="results" />
+        <AmbientGlow variant="results" tops={isMobile ? [115, 690] : [86, 513]} />
 
         <SiteHeader onLogoClick={() => navigate("/")}>
           <Pillow tone="coral" size="sm" href="/quiz" onClick={() => navigate("/quiz")}>
@@ -102,7 +102,9 @@ export function GiftPage() {
             margin: "0 auto",
           }}
         >
-          <main>
+          {/* At least a screen tall in every state, so the footer never shows
+              first and then jumps down when the gift arrives. */}
+          <main style={{ minHeight: loading ? "120vh" : "100vh" }}>
           {loading && (
             <p
               style={{
