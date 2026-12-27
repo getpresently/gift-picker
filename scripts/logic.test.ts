@@ -145,8 +145,8 @@ test("a page that can't earn puts gifts sold on Amazon first when the match is e
 
 test("Claude Pro's pairs are only live gifts with an Amazon link, in the picked order", () => {
   const amazonLink = "https://www.amazon.com/dp/B000000001";
-  const all = [gift("r620"), gift("r749", { amazonLink }), gift("r503"), gift("r1126", { amazonLink })];
-  assert.deepEqual(pairedGifts(all[0], all).map((p) => p.gift.id), ["r1126", "r749"]);
+  const all = [gift("r620"), gift("r1126", { amazonLink }), gift("r847"), gift("r459", { amazonLink })];
+  assert.deepEqual(pairedGifts(all[0], all).map((p) => p.gift.id), ["r459", "r1126"]);
   assert.deepEqual(pairedGifts(gift("r1"), all), []);
 });
 

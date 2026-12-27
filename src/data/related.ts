@@ -52,17 +52,21 @@ export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
 }
 
 /**
- * Something to wrap alongside a gift that arrives by email, picked by hand and
- * shown right under its Buy button. Claude Pro gets more store clicks than any
- * other gift and has no Amazon link, and Dalia sees it as a gift for people who
- * build things (12/27/26). Add a page here once its picks have been chosen.
+ * Gifts for the same person, picked by hand and shown right under the page's
+ * Buy button. Claude Pro gets more store clicks than any other gift and has no
+ * Amazon link, so its row is for someone who works with Claude all day (Dalia,
+ * 12/27/26). Add a page here once its picks have been chosen.
  */
-const PAIRED_WITH: Record<string, { id: string; title: string; note: string }[]> = {
-  r620: [
-    { id: "r1126", title: "Turing Machine", note: "A code-cracking board game" },
-    { id: "r503", title: "Open Circuits", note: "A photo book of electronics, cut open" },
-    { id: "r749", title: "Arduino Starter Kit", note: "13 electronics projects to build" },
-  ],
+const PAIRED_WITH: Record<string, { title: string; gifts: { id: string; title: string; note: string }[] }> = {
+  r620: {
+    title: "For someone who uses Claude all day",
+    gifts: [
+      { id: "r459", title: "Stream Deck", note: "One press opens Claude or pastes a saved prompt" },
+      { id: "r847", title: "Retro Mechanical Keyboard", note: "Nintendo-style keys for a lot of typing" },
+      { id: "r623", title: "Plaud NotePin S", note: "Records meetings and writes up the notes" },
+      { id: "r1126", title: "Turing Machine", note: "A code-cracking game against a paper computer" },
+    ],
+  },
 };
 
 /** A paired gift with a short name and a line on what it is, since the row has no description. */
@@ -70,7 +74,10 @@ export type PairedGift = { gift: Gift; title: string; note: string };
 
 /** The hand-picked pairs for this gift that are live and sold on Amazon, in order. */
 export function pairedGifts(gift: Gift, all: Gift[]): PairedGift[] {
-  return (PAIRED_WITH[gift.id] ?? []).flatMap(({ id, title, note }) =>
+  return (PAIRED_WITH[gift.id]?.gifts ?? []).flatMap(({ id, title, note }) =>
     all.filter((g) => g.id === id && buyLinks(g).amazon).map((g) => ({ gift: g, title, note })),
   );
 }
+
+/** The heading over this gift's pairs. */
+export const pairedTitle = (gift: Gift): string => PAIRED_WITH[gift.id]?.title ?? "";

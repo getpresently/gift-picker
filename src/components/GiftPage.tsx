@@ -20,7 +20,7 @@ import { TwinRow } from "./clay/TwinRow";
 import { PairRow } from "./clay/PairRow";
 import { BuyButtons } from "./clay/BuyButtons";
 import { SECONDARY_TONES, twinsOf } from "../data/gifts";
-import { pairedGifts, relatedGifts } from "../data/related";
+import { pairedGifts, pairedTitle, relatedGifts } from "../data/related";
 import { toggleSaved, useSaved } from "../data/saved";
 import { postsFeaturing } from "../data/posts";
 import { buildGiftShareUrl, dropShareRef, hasShareRef } from "../data/share";
@@ -340,7 +340,7 @@ export function GiftPage() {
                 </div>
               </div>
 
-              <PairRow pairs={pairs} isMobile={isMobile} style={{ marginTop: isMobile ? 24 : 28 }} />
+              <PairRow title={pairedTitle(gift)} pairs={pairs} isMobile={isMobile} style={{ marginTop: isMobile ? 24 : 28 }} />
             </ClaySurface>
           )}
 

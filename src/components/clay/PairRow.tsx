@@ -5,19 +5,19 @@ import { trackGiftBuy } from "./BuyButtons";
 import type { PairedGift } from "../../data/related";
 
 type Props = {
+  title: string;
   /** Gifts to add to the one on the page, all sold on Amazon. None renders nothing. */
   pairs: PairedGift[];
-  /** Side by side on desktop, stacked on phones. */
+  /** Two by two on desktop, stacked on phones. */
   isMobile: boolean;
   style?: CSSProperties;
 };
 
 /**
- * "Add something to unwrap": a few gifts that go with one that arrives by
- * email. Each opens its Amazon page, and the click is counted as source
+ * A few hand-picked gifts for the person this page's gift suits. Each opens its Amazon page, and the click is counted as source
  * "gift_page_pair" so the dashboard can tell whether the row earns.
  */
-export function PairRow({ pairs, isMobile, style }: Props) {
+export function PairRow({ title: heading, pairs, isMobile, style }: Props) {
   if (!pairs.length) return null;
   return (
     <section style={style} aria-labelledby="pair-row-title">
@@ -32,12 +32,12 @@ export function PairRow({ pairs, isMobile, style }: Props) {
           margin: "0 0 12px",
         }}
       >
-        Add something to unwrap
+        {heading}
       </h2>
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: isMobile ? "1fr" : `repeat(${pairs.length}, minmax(0, 1fr))`,
+          gridTemplateColumns: isMobile ? "1fr" : "repeat(2, minmax(0, 1fr))",
           gap: isMobile ? 8 : 12,
         }}
       >
