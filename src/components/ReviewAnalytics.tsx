@@ -538,13 +538,22 @@ function Dashboard({ r }: { r: Report }) {
       <details open={!r.overview} style={{ marginTop: 10 }}>
         <summary style={{ fontFamily: SANS, fontWeight: 600, fontSize: 18, color: INK, cursor: "pointer", padding: "10px 0", marginBottom: 10 }}>All the details</summary>
 
+      {r.takeaways.length > 0 && (
+        <ClaySurface tint="cream" style={{ padding: "16px 20px", marginBottom: 18 }}>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 14, color: INK, marginBottom: 8 }}>Takeaways</div>
+          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6, fontFamily: SANS, fontSize: 14, color: INK, lineHeight: 1.45 }}>
+            {r.takeaways.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+        </ClaySurface>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))", gap: 14, marginBottom: 18 }}>
         {tile("visitors", "Visitors", `${fmt(r.totals.sessions ?? 0)} visits`)}
         {tile("quizzesFinished", "Quizzes finished", `${fmt(quizDone.totalUsers)} people`)}
         {tile("quizzesPerTaker", "Quizzes per quiz taker")}
         {tile("resultsSeconds", "Time on results", "average engaged time per view")}
         {tile("opensPer100", "Gifts opened per 100 results views")}
-        {tile("clicksPer100", "Store clicks per 100 results views", `${fmt(clicks.eventCount)} clicks in all`)}
+        {tile("clicksPer100", "Store clicks per 100 results views", `${fmt(r.results.clicks)} clicks made on results`)}
       </div>
 
       <Card
@@ -727,7 +736,7 @@ function mockReport(days: number, variant: string | null): Report {
       date, visitors, quizStarters, quizFinishers, quizzes: Math.round(quizFinishers * 1.4),
       opens: Math.round(resultsViews * (date >= "20261013" ? 0.95 : 0.78)),
       storeClicks: Math.round(resultsViews * (date >= "20261007" ? 0.25 : 0.19)),
-      resultsViews,
+      resultsViews, resultsUsers: quizFinishers, resultsClicks: Math.round(resultsViews * (date >= "20261007" ? 0.1 : 0.12)),
     };
   });
   const series = allDays.slice(-90);
@@ -747,7 +756,7 @@ function mockReport(days: number, variant: string | null): Report {
         saved_open: people(Math.round(sum("resultsViews") * 0.05), 1.4), saved_email_sent: people(Math.round(sum("resultsViews") * 0.012), 1),
         gift_swap_click: people(Math.round(sum("resultsViews") * 0.03), 1.1),
       },
-      results: { views: sum("resultsViews"), seconds: sum("resultsViews") * (to >= "20261003" ? 104 : 88), users: Math.round(sum("quizFinishers") * 0.98) },
+      results: { views: sum("resultsViews"), seconds: sum("resultsViews") * (to >= "20261003" ? 104 : 88), users: Math.round(sum("quizFinishers") * 0.98), clicks: sum("resultsClicks") },
     };
   };
   const current = period(addDays(today, -(days - 1)), today);
@@ -810,22 +819,20 @@ function mockReport(days: number, variant: string | null): Report {
     ["coworker", 40, 4.4], ["grandparent", 22, 1.5], ["mentor", 12, 6],
   ]));
   // Sample pages, posts, and gifts for the overview, scaled like the rest.
-  const places = (p: PeriodData, onResults: number) => {
+  const places = (p: PeriodData) => {
     const all = p.events.gift_buy_click?.eventCount ?? 0;
-    const results = Math.round(all * onResults);
     const posts = Math.round(all * 0.05);
-    return { results, posts, giftPages: all - results - posts, other: 0 };
+    return { results: p.results.clicks, posts, giftPages: Math.max(0, all - p.results.clicks - posts), other: 0 };
   };
-  const placesNow = places(current, 0.35);
   const landings = ([
     ["/", 700, 60], ["/gift/r620", 260, 110], ["/gift/r878", 40, 8], ["/quiz", 120, 14], ["/results", 40, 4], ["/brands", 60, 0],
     ["/blog/last-minute-amazon-gifts", 34, 12], ["/blog/how-much-to-spend-on-a-coworker-gift", 60, 0],
   ] as const).map(([page, visits, c]) => ({ page, visits: n(visits), clicks: n(c) }));
   const overview: Overview = {
     people: { current: current.results.users, previous: previous.results.users },
-    places: { current: placesNow, previous: places(previous, 0.6) },
+    places: { current: places(current), previous: places(previous) },
     amazon: { current: Math.round((current.events.gift_buy_click?.eventCount ?? 0) * 0.3), previous: Math.round((previous.events.gift_buy_click?.eventCount ?? 0) * 0.45) },
-    weeks: shopWeeks(series.map((d) => ({ date: d.date, people: d.quizFinishers, resultsClicks: Math.round(d.storeClicks * 0.4), otherClicks: Math.round(d.storeClicks * 0.6) })), today),
+    weeks: shopWeeks(series, today),
     channels: [["Organic Search", 640, 150], ["Direct", 420, 12], ["AI Assistant", 60, 9], ["Organic Social", 24, 2]]
       .map(([channel, visits, c]) => ({ channel: String(channel), visits: n(Number(visits)), clicks: n(Number(c)) })),
     landings: landingGroups(landings, { r620: "Claude Pro Gift Subscription" }),

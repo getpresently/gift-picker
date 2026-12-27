@@ -18,7 +18,8 @@ export type EventStat = { eventCount: number; totalUsers: number };
 export type PeriodData = {
   totals: { activeUsers?: number; sessions?: number };
   events: Record<string, EventStat | undefined>;
-  results: { views: number; seconds: number; users: number };
+  /** `clicks` are store clicks made on results; clicks on gift pages and posts are not in it. */
+  results: { views: number; seconds: number; users: number; clicks: number };
 };
 
 export type FunnelStep = { name: string; users: number };
@@ -39,6 +40,9 @@ export type DailyRow = {
   opens: number;
   storeClicks: number;
   resultsViews: number;
+  /** People who saw results, and the store clicks made there (the rest of storeClicks came from gift pages and posts). */
+  resultsUsers: number;
+  resultsClicks: number;
 };
 
 export type WindowStats = {
@@ -126,7 +130,7 @@ export function kpis(p: PeriodData): Kpis {
     quizzesPerTaker: done.totalUsers > 0 ? done.eventCount / done.totalUsers : null,
     resultsSeconds: p.results.views > 0 ? p.results.seconds / p.results.views : null,
     opensPer100: per100(ev(p, "gift_open").eventCount, p.results.views),
-    clicksPer100: per100(ev(p, "gift_buy_click").eventCount, p.results.views),
+    clicksPer100: per100(p.results.clicks, p.results.views),
   };
 }
 
@@ -261,7 +265,7 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
 }
 
 const emptyDay = (date: string): DailyRow => ({
-  date, visitors: 0, quizStarters: 0, quizFinishers: 0, quizzes: 0, opens: 0, storeClicks: 0, resultsViews: 0,
+  date, visitors: 0, quizStarters: 0, quizFinishers: 0, quizzes: 0, opens: 0, storeClicks: 0, resultsViews: 0, resultsUsers: 0, resultsClicks: 0,
 });
 
 /** One row per day from start to end; days GA left out (no data) count as zero. */
@@ -287,7 +291,7 @@ export function windowStats(byDate: Map<string, DailyRow>, from: string, to: str
     sum.quizStarters += r.quizStarters;
     sum.quizFinishers += r.quizFinishers;
     sum.opens += r.opens;
-    sum.storeClicks += r.storeClicks;
+    sum.resultsClicks += r.resultsClicks;
     sum.resultsViews += r.resultsViews;
   }
   return {
@@ -295,7 +299,7 @@ export function windowStats(byDate: Map<string, DailyRow>, from: string, to: str
     visitorsPerDay: days ? sum.visitors / days : 0,
     startShare: share(sum.quizStarters, sum.visitors),
     finishShare: share(sum.quizFinishers, sum.visitors),
-    clicksPer100: per100(sum.storeClicks, sum.resultsViews),
+    clicksPer100: per100(sum.resultsClicks, sum.resultsViews),
     opensPer100: per100(sum.opens, sum.resultsViews),
   };
 }
@@ -542,11 +546,10 @@ export function clickPlaces(rows: { page: string; count: number }[]): Places {
 }
 
 /** One finished seven-day stretch of the daily series. */
-export type ShopDay = { date: string; people: number; resultsClicks: number; otherClicks: number };
 export type Week = { start: string; end: string; people: number; resultsClicks: number; otherClicks: number };
 
 /** Seven-day stretches ending yesterday, oldest first, so no bar is ever a part week. People are counted once per day. */
-export function shopWeeks(days: ShopDay[], today: string, count = 8): Week[] {
+export function shopWeeks(days: DailyRow[], today: string, count = 8): Week[] {
   const byDate = new Map(days.map((d) => [d.date, d]));
   const first = days.reduce((a, d) => (d.date < a ? d.date : a), today);
   const out: Week[] = [];
@@ -557,9 +560,9 @@ export function shopWeeks(days: ShopDay[], today: string, count = 8): Week[] {
     for (let d = start; d <= end; d = addDays(d, 1)) {
       const r = byDate.get(d);
       if (!r) continue;
-      w.people += r.people;
+      w.people += r.resultsUsers;
       w.resultsClicks += r.resultsClicks;
-      w.otherClicks += r.otherClicks;
+      w.otherClicks += Math.max(0, r.storeClicks - r.resultsClicks);
     }
     out.unshift(w);
   }
@@ -687,7 +690,7 @@ export function nextSteps(o: Overview, days: number): NextStep[] {
     });
   }
 
-  const best = o.posts.filter((p) => p.clicks >= MIN_POST_CLICKS).sort((a, b) => b.clicks / b.visits - a.clicks / a.visits)[0];
+  const best = o.posts.filter((p) => p.visits >= MIN_POST_VISITS && p.clicks >= MIN_POST_CLICKS).sort((a, b) => b.clicks / b.visits - a.clicks / a.visits)[0];
   const quiet = o.posts.filter((p) => p.visits >= MIN_POST_VISITS && p.clicks === 0);
   if (quiet.length) {
     out.push({

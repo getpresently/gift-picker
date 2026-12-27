@@ -282,13 +282,13 @@ function byRange(list) {
   };
 }
 
-function periodData(totalRows, eventRows, resultRows) {
+function periodData(totalRows, eventRows, resultRows, places) {
   return {
     totals: totalRows[0] || {},
     events: Object.fromEntries(eventRows.map((r) => [r.eventName, { eventCount: r.eventCount, totalUsers: r.totalUsers }])),
     results: resultRows.reduce((a, r) => ({
-      views: a.views + r.screenPageViews, seconds: a.seconds + r.userEngagementDuration, users: a.users + r.activeUsers,
-    }), { views: 0, seconds: 0, users: 0 }),
+      ...a, views: a.views + r.screenPageViews, seconds: a.seconds + r.userEngagementDuration, users: a.users + r.activeUsers,
+    }), { views: 0, seconds: 0, users: 0, clicks: places.results }),
   };
 }
 
@@ -368,10 +368,11 @@ async function dailySeries(id, fresh) {
   });
   const days = {};
   const day = (d) => (days[d] = days[d] || {
-    date: d, visitors: 0, quizStarters: 0, quizFinishers: 0, quizzes: 0, opens: 0, storeClicks: 0, resultsViews: 0,
+    date: d, visitors: 0, quizStarters: 0, quizFinishers: 0, quizzes: 0, opens: 0, storeClicks: 0, resultsViews: 0, resultsUsers: 0, resultsClicks: 0,
   });
   for (const v of rows(r.visits)) day(v.date).visitors = v.activeUsers;
-  for (const v of rows(r.results)) day(v.date).resultsViews = v.screenPageViews;
+  for (const v of rows(r.results)) Object.assign(day(v.date), { resultsViews: v.screenPageViews, resultsUsers: v.activeUsers });
+  for (const v of rows(r.clickPages)) if (placeOf(v.pagePath) === "results") day(v.date).resultsClicks += v.eventCount;
   for (const v of rows(r.events)) {
     const d = day(v.date);
     if (v.eventName === "quiz_start" || v.eventName === "quiz_step_view") d.quizStarters = Math.max(d.quizStarters, v.totalUsers);
@@ -379,13 +380,7 @@ async function dailySeries(id, fresh) {
     if (v.eventName === "gift_open") d.opens = v.eventCount;
     if (v.eventName === "gift_buy_click") d.storeClicks = v.eventCount;
   }
-  // Per day: people who saw results, and store clicks made there or anywhere else.
-  const shop = {};
-  const shopDay = (d) => (shop[d] = shop[d] || { date: d, people: 0, resultsClicks: 0, otherClicks: 0 });
-  shopDay(start); // so a quiet first day still marks where the series begins
-  for (const v of rows(r.results)) shopDay(v.date).people = v.activeUsers;
-  for (const v of rows(r.clickPages)) shopDay(v.date)[placeOf(v.pagePath) === "results" ? "resultsClicks" : "otherClicks"] += v.eventCount;
-  const series = { start, today, botsFiltered, rows: fillDays(Object.values(days), start, today), shop: Object.values(shop) };
+  const series = { start, today, botsFiltered, rows: fillDays(Object.values(days), start, today) };
   await GIFTS_CACHE.put(key, JSON.stringify(series), { expirationTtl: REPORT_TTL_S });
   return series;
 }
@@ -416,17 +411,17 @@ async function buildReport(days, fresh) {
     emailVisits: { visits: true, dateRanges: current, metrics: [{ name: "sessions" }], dimensionFilter: eq("sessionSource", EMAIL_SOURCE) },
     devices: { visits: true, dateRanges: current, dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "sessions" }] },
     deviceClicks: { dateRanges: current, dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks },
+    clickPages: { dateRanges: both, dimensions: [{ name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks, limit: 5000 },
     newVsReturning: { visits: true, dateRanges: current, dimensions: [{ name: "newVsReturning" }], metrics: [{ name: "activeUsers" }] },
   };
   // For the overview: visits by channel and by the page they began on, with the
-  // store clicks made in them, and the pages store clicks happen on. They run on
-  // their own, so if GA refuses one the rest of the tab still loads.
+  // store clicks made in them. They run on their own, so if GA refuses one the
+  // rest of the tab still loads.
   const forOverview = {
     channels: { visits: true, dateRanges: current, dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }] },
     channelClicks: { dateRanges: current, dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks },
     landings: { visits: true, dateRanges: current, dimensions: [{ name: "landingPage" }], metrics: [{ name: "sessions" }], limit: 5000 },
     landingClicks: { dateRanges: current, dimensions: [{ name: "landingPage" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks, limit: 5000 },
-    clickPages: { dateRanges: both, dimensions: [{ name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks, limit: 5000 },
   };
   const byEvent = (param, eventName, extra = {}) => ({
     dateRanges: current, dimensions: [{ name: `customEvent:${param}` }], metrics: [{ name: "eventCount" }],
@@ -486,8 +481,11 @@ async function buildReport(days, fresh) {
   const t = byRange(rows(r.totals));
   const e = byRange(rows(r.events));
   const p = byRange(rows(r.results));
-  const now = periodData(t.current, e.current, p.current);
-  const before = periodData(t.previous, e.previous, p.previous);
+  const clickRows = byRange(rows(r.clickPages));
+  const placesIn = (list) => clickPlaces(list.map((x) => ({ page: x.pagePath, count: x.eventCount })));
+  const places = { current: placesIn(clickRows.current), previous: placesIn(clickRows.previous) };
+  const now = periodData(t.current, e.current, p.current, places.current);
+  const before = periodData(t.previous, e.previous, p.previous, places.previous);
 
   const clicksBy = (report, dim) => Object.fromEntries(rows(report).map((x) => [x[dim], x.eventCount]));
   const sourceClicks = clicksBy(r.sourceClicks, "sessionSource");
@@ -536,13 +534,11 @@ async function buildReport(days, fresh) {
     .filter((page) => page.startsWith("/"))
     .map((page) => ({ page, visits: landingVisits[page] || 0, clicks: landingClicks[page] || 0 }));
   const channelClicks = clicksBy(o.channelClicks, "sessionDefaultChannelGroup");
-  const places = byRange(rows(o.clickPages));
-  const asPages = (list) => list.map((x) => ({ page: x.pagePath, count: x.eventCount }));
   const overview = extra && {
     people: { current: now.results.users, previous: before.results.users },
-    places: { current: clickPlaces(asPages(places.current)), previous: clickPlaces(asPages(places.previous)) },
+    places,
     amazon: destinations && { current: amazonClicks(destinations.current), previous: amazonClicks(destinations.previous) },
-    weeks: shopWeeks(series.shop, series.today),
+    weeks: shopWeeks(series.rows, series.today),
     channels: rows(o.channels)
       .map((c) => ({ channel: c.sessionDefaultChannelGroup, visits: c.sessions, clicks: channelClicks[c.sessionDefaultChannelGroup] || 0 }))
       .sort((a, b) => b.visits - a.visits),

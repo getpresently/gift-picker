@@ -11,7 +11,7 @@ From the top (`src/components/AnalyticsOverview.tsx`):
 - Do this next: up to five steps, most valuable first. Each needs enough data behind it, so a quiet period can have none:
   1. Clicks per 100 people on results fell by more than a quarter (50 or more people in both periods).
   2. One gift with no Amazon link gets at least a fifth of all store clicks.
-  3. Posts with 20 or more visits and no store clicks, next to the post that turns visits into clicks best (5 or more clicks).
+  3. Posts with 20 or more visits and no store clicks, next to the post that turns visits into clicks best (20 or more visits and 5 or more clicks).
   4. Clicked gifts with no Amazon link.
   5. Five or more people asked for more ideas.
 - Week by week: whole weeks ending yesterday, so no bar is ever a part week. People are counted once per day and added up.
@@ -20,7 +20,7 @@ From the top (`src/components/AnalyticsOverview.tsx`):
 
 The rules and the wording are `nextSteps()` and `headline()` in `src/data/insights.ts`. If Google refuses one of the overview's reports, the tab says so and opens the details instead.
 
-Everything else sits under All the details: tiles for visitors, quizzes, and results, the funnel, the day-by-day chart, site changes and their results (the 7 days before each change against up to 7 finished days after it), sources and devices by store clicks per 100 visits, who people shop for, the most picked interests, how many results people get, gifts that are opened but rarely clicked, what gets shared, and what gets opened (see below). Opening a gift is not a funnel step, because cards on results have their own Buy button.
+Everything else sits under All the details: tiles for visitors, quizzes, and results, the funnel, the day-by-day chart, site changes and their results (the 7 days before each change against up to 7 finished days after it), sources and devices by store clicks per 100 visits, who people shop for, the most picked interests, how many results people get, gifts that are opened but rarely clicked, what gets shared, and what gets opened (see below). Store clicks per 100 results views, on the tile and in the before and after comparisons, count only clicks made on results, so a busy gift page can't lift them. Opening a gift is not a funnel step, because cards on results have their own Buy button.
 
 How it works: the page calls the worker's `/api/analytics?days=7|30|90` with the review password in an `x-review-secret` header. The worker checks the password with the Apps Script (the review "ping") and remembers only a SHA-256 hash of an accepted password for 10 minutes. Wrong passwords are counted per IP in KV; after 10 in 15 minutes the endpoint answers 429 without asking the Apps Script. Errors are distinct: 401 `wrong_password`, 429 `locked`, 503 `auth_unavailable` (the Apps Script did not answer). The worker then signs in to Google as a service account, finds the GA4 property for `G-4TNQSM74DH`, runs the reports, and caches the result in KV for 10 minutes (`analytics:v7:<days>`; the 90-day daily series behind the change comparisons is cached once as `analytics:v4:daily`). Code: `workers-site/analytics.js`, the math in `src/data/insights.ts` (checked by `node scripts/check-insights.mjs`), and the page in `src/components/ReviewAnalytics.tsx`.
 

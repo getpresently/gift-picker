@@ -35,10 +35,10 @@ const check = (name, fn) => {
   }
 };
 
-const period = ({ visitors = 0, sessions = 0, events = {}, views = 0, seconds = 0, users = 0 } = {}) => ({
+const period = ({ visitors = 0, sessions = 0, events = {}, views = 0, seconds = 0, users = 0, clicks = 0 } = {}) => ({
   totals: { activeUsers: visitors, sessions },
   events: Object.fromEntries(Object.entries(events).map(([k, [eventCount, totalUsers]]) => [k, { eventCount, totalUsers }])),
-  results: { views, seconds, users },
+  results: { views, seconds, users, clicks },
 });
 
 /* ---------- change() and KPI values ---------- */
@@ -63,18 +63,18 @@ check("kpis: rates are null when there is nothing to divide by", () => {
 });
 
 check("kpis: values from a normal period", () => {
-  const k = I.kpis(period({ visitors: 500, events: { quiz_complete: [300, 200], gift_open: [400, 90], gift_buy_click: [50, 30] }, views: 250, seconds: 25000 }));
+  const k = I.kpis(period({ visitors: 500, events: { quiz_complete: [300, 200], gift_open: [400, 90], gift_buy_click: [180, 130] }, views: 250, seconds: 25000, clicks: 50 }));
   assert.equal(k.quizzesPerTaker, 1.5);
   assert.equal(k.resultsSeconds, 100);
   assert.equal(k.opensPer100, 160);
-  assert.equal(k.clicksPer100, 20);
+  assert.equal(k.clicksPer100, 20, "only the 50 clicks made on results, not all 180");
   assert.equal(I.fmtKpi("resultsSeconds", 100), "1m 40s");
 });
 
 /* ---------- takeaways ---------- */
 
-const cur = period({ visitors: 1400, sessions: 1700, events: { quiz_complete: [800, 600], gift_open: [900, 300], gift_buy_click: [200, 120] }, views: 1000, seconds: 100000 });
-const prev = period({ visitors: 1000, sessions: 1200, events: { quiz_complete: [700, 520], gift_open: [800, 260], gift_buy_click: [100, 70] }, views: 900, seconds: 90000 });
+const cur = period({ visitors: 1400, sessions: 1700, events: { quiz_complete: [800, 600], gift_open: [900, 300], gift_buy_click: [200, 120] }, views: 1000, seconds: 100000, clicks: 200 });
+const prev = period({ visitors: 1000, sessions: 1200, events: { quiz_complete: [700, 520], gift_open: [800, 260], gift_buy_click: [100, 70] }, views: 900, seconds: 90000, clicks: 100 });
 
 check("takeaway (a): the biggest KPI change wins", () => {
   // clicks per 100 views: 20 vs 11.1 (+80%) beats visitors (+40%)
@@ -151,7 +151,7 @@ const daily = I.fillDays(
   Array.from({ length: 90 }, (_, i) => {
     const date = I.addDays(start, i);
     const v = date >= "20261010" ? 20 : 10;
-    return { date, visitors: v, quizStarters: v / 2, quizFinishers: v / 4, quizzes: v / 4, opens: v, storeClicks: v / 10, resultsViews: v / 2 };
+    return { date, visitors: v, quizStarters: v / 2, quizFinishers: v / 4, quizzes: v / 4, opens: v, storeClicks: v, resultsViews: v / 2, resultsUsers: v / 4, resultsClicks: v / 10 };
   }).filter((d) => d.date !== "20261005"), // a day GA left out (no traffic)
   start,
   today,
@@ -415,7 +415,7 @@ check("clickPlaces: results, gift pages, posts, and the rest", () => {
 
 check("shopWeeks: whole weeks ending yesterday, never a part week", () => {
   const days = [];
-  for (let d = "20261201", i = 0; i < 20; i++, d = I.addDays(d, 1)) days.push({ date: d, people: 1, resultsClicks: 2, otherClicks: 3 });
+  for (let d = "20261201", i = 0; i < 20; i++, d = I.addDays(d, 1)) days.push({ date: d, resultsUsers: 1, resultsClicks: 2, storeClicks: 5 });
   const w = I.shopWeeks(days, "20261220"); // 20 days of data, today is the last: 19 finished days hold two whole weeks
   assert.deepEqual(w.map((x) => [x.start, x.end]), [["20261206", "20261212"], ["20261213", "20261219"]]);
   assert.deepEqual([w[1].people, w[1].resultsClicks, w[1].otherClicks], [7, 14, 21], "today is left out");
@@ -424,22 +424,22 @@ check("shopWeeks: whole weeks ending yesterday, never a part week", () => {
 
 const LANDINGS = [
   { page: "/", visits: 100, clicks: 10 }, { page: "/gift/r1", visits: 50, clicks: 30 }, { page: "/gift/r2", visits: 5, clicks: 2 }, { page: "/gift/r3", visits: 4, clicks: 0 },
-  { page: "/blog/good", visits: 10, clicks: 8 }, { page: "/blog/quiet", visits: 25, clicks: 0 }, { page: "/blog/small", visits: 19, clicks: 0 }, { page: "/blog/gone", visits: 60, clicks: 0 },
+  { page: "/blog/good", visits: 30, clicks: 8 }, { page: "/blog/lucky", visits: 3, clicks: 7 }, { page: "/blog/quiet", visits: 25, clicks: 0 }, { page: "/blog/small", visits: 19, clicks: 0 }, { page: "/blog/gone", visits: 60, clicks: 0 },
   { page: "/brands", visits: 40, clicks: 0 }, { page: "/gift-swap", visits: 7, clicks: 0 },
 ];
-const TITLES = { good: "Good post", quiet: "Quiet post", small: "Small post" };
+const TITLES = { good: "Good post", quiet: "Quiet post", small: "Small post", lucky: "Lucky post" };
 
 check("landingGroups: a gift page with a big share of clicks stands alone, the rest are grouped", () => {
   const g = I.landingGroups(LANDINGS, { r1: "Big Gift" });
   assert.deepEqual(g.find((x) => x.key === "r1"), { key: "r1", label: "Big Gift (gift page)", visits: 50, clicks: 30, href: "/gift/r1" });
   assert.deepEqual([g.find((x) => x.key === "gifts").visits, g.find((x) => x.key === "gifts").clicks], [9, 2]);
-  assert.equal(g.find((x) => x.key === "posts").visits, 114);
+  assert.equal(g.find((x) => x.key === "posts").visits, 137);
   assert.equal(g.reduce((a, x) => a + x.visits, 0), LANDINGS.reduce((a, x) => a + x.visits, 0), "no visit is lost or counted twice");
   assert.ok(!I.landingGroups([{ page: "/gift/r1", visits: 5, clicks: 0 }], {}).some((x) => x.key === "r1"), "no clicks anywhere, so nothing stands out");
 });
 
 check("postRows: only posts that are on the site, busiest first", () => {
-  assert.deepEqual(I.postRows(LANDINGS, TITLES).map((p) => p.slug), ["quiet", "small", "good"]);
+  assert.deepEqual(I.postRows(LANDINGS, TITLES).map((p) => p.slug), ["good", "quiet", "small", "lucky"]);
 });
 
 const CLICKED = I.clickedGifts([
@@ -462,7 +462,7 @@ check("nextSteps: each rule speaks up with its numbers, in order", () => {
   assert.match(s[0].why, /5\.0 store clicks, down from 20/);
   assert.match(s[1].why, /30 of 50 store clicks \(60%\)/);
   assert.match(s[1].why, /1 time\./);
-  assert.match(s[2].why, /“Quiet post” \(25 visits\)\. For comparison, “Good post” got 8 store clicks from 10 visits\./);
+  assert.match(s[2].why, /“Quiet post” \(25 visits\)\. For comparison, “Good post” got 8 store clicks from 30 visits\./);
   assert.match(s[3].why, /^It got 3 store clicks that can't pay: Brand Only\.$/, "the big one, gifts with Amazon, and retired gifts are left out");
 });
 
