@@ -60,5 +60,6 @@ export const CHANGES: SiteChange[] = [
   { date: "2026-11-15", title: "New gift guides: Secret Santa gifts, stocking stuffers for adults, and white elephant gift ideas" },
   { date: "2026-12-20", title: "Amazon only pill next to Edit answers at the top of the results" },
   { date: "2026-12-20", title: "Amazon only moved to the top of the Edit answers sheet" },
+  { date: "2026-12-22", title: "Results rank a gift by its main interests first, and weaker matches show only when fewer than 10 strong ones are left" },
   { date: "2026-12-27", title: "Gift pages and results hold still while they load, instead of jumping when the gifts arrive" },
 ];

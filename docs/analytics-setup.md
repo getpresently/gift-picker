@@ -1,14 +1,34 @@
 # Analytics tab in /review
 
-The Analytics tab (`/review?tab=analytics`) shows how visitors move through the site: visit, quiz, results, gift opens, and store clicks (Amazon or brand). On top: up to four takeaways, and each KPI tile's change against the previous period of the same length. Further down: site changes and their results (the 7 days before each change against up to 7 finished days after it), sources and devices by store clicks per 100 visits, who people shop for, the most picked interests, how many results people get, gifts that are opened but rarely clicked, what gets shared, and what gets opened (see below). It reads the Google Analytics 4 data the site collects through `track()` in `src/data/analytics.ts`.
+The Analytics tab (`/review?tab=analytics`) answers three questions: how many people shopped, whether they clicked through to stores, and what to work on next. It reads the Google Analytics 4 data the site collects through `track()` in `src/data/analytics.ts`.
 
-How it works: the page calls the worker's `/api/analytics?days=7|30|90` with the review password in an `x-review-secret` header. The worker checks the password with the Apps Script (the review "ping") and remembers only a SHA-256 hash of an accepted password for 10 minutes. Wrong passwords are counted per IP in KV; after 10 in 15 minutes the endpoint answers 429 without asking the Apps Script. Errors are distinct: 401 `wrong_password`, 429 `locked`, 503 `auth_unavailable` (the Apps Script did not answer). The worker then signs in to Google as a service account, finds the GA4 property for `G-4TNQSM74DH`, runs the reports, and caches the result in KV for 10 minutes (`analytics:v6:<days>`; the 90-day daily series behind the change comparisons is cached once as `analytics:v3:daily`). Code: `workers-site/analytics.js`, the math in `src/data/insights.ts` (checked by `node scripts/check-insights.mjs`), and the page in `src/components/ReviewAnalytics.tsx`.
+## The overview
+
+From the top (`src/components/AnalyticsOverview.tsx`):
+
+- A headline: more or fewer people than the period before, clicking more or less often, and the share of store clicks that can earn a commission. Today only Amazon pays one.
+- Four tiles: people who saw results, store clicks from results per 100 of them, clicks that can earn (to Amazon), and clicks that can't (to brands' own stores).
+- Do this next: up to five steps, most valuable first. Each needs enough data behind it, so a quiet period can have none:
+  1. Clicks per 100 people on results fell by more than a quarter (50 or more people in both periods).
+  2. One gift with no Amazon link gets at least a fifth of all store clicks.
+  3. Posts with 20 or more visits and no store clicks, next to the post that turns visits into clicks best (5 or more clicks).
+  4. Clicked gifts with no Amazon link.
+  5. Five or more people asked for more ideas.
+- Week by week: whole weeks ending yesterday, so no bar is ever a part week. People are counted once per day and added up.
+- Where visits start, and how people find the site: visits and the store clicks made in them. `/brands` has its own row, because those visits are businesses. A gift page gets its own row when it brings at least a fifth of all store clicks.
+- Gifts people click (with whether each has an Amazon link, from the catalog the worker keeps in KV) and blog posts.
+
+The rules and the wording are `nextSteps()` and `headline()` in `src/data/insights.ts`. If Google refuses one of the overview's reports, the tab says so and opens the details instead.
+
+Everything else sits under All the details: tiles for visitors, quizzes, and results, the funnel, the day-by-day chart, site changes and their results (the 7 days before each change against up to 7 finished days after it), sources and devices by store clicks per 100 visits, who people shop for, the most picked interests, how many results people get, gifts that are opened but rarely clicked, what gets shared, and what gets opened (see below). Opening a gift is not a funnel step, because cards on results have their own Buy button.
+
+How it works: the page calls the worker's `/api/analytics?days=7|30|90` with the review password in an `x-review-secret` header. The worker checks the password with the Apps Script (the review "ping") and remembers only a SHA-256 hash of an accepted password for 10 minutes. Wrong passwords are counted per IP in KV; after 10 in 15 minutes the endpoint answers 429 without asking the Apps Script. Errors are distinct: 401 `wrong_password`, 429 `locked`, 503 `auth_unavailable` (the Apps Script did not answer). The worker then signs in to Google as a service account, finds the GA4 property for `G-4TNQSM74DH`, runs the reports, and caches the result in KV for 10 minutes (`analytics:v7:<days>`; the 90-day daily series behind the change comparisons is cached once as `analytics:v4:daily`). Code: `workers-site/analytics.js`, the math in `src/data/insights.ts` (checked by `node scripts/check-insights.mjs`), and the page in `src/components/ReviewAnalytics.tsx`.
 
 ## Who counts as a visitor
 
 Every report leaves out Seychelles (`EXCLUDED_COUNTRIES`, bots) and GiftSwapper's own app, except the GiftSwapper section.
 
-Visitor and visit counts also leave out bots that open the site without loading a page. GA starts a session for them but never gets a page view, so the session has no landing page ("(not set)" or empty); they were about a fifth of sessions in the 28 days to 12/21/26. The filter keeps sessions whose `landingPage` begins with `/`, and only reports marked `visits: true` in `workers-site/analytics.js` ask for it: the Visitors tile (people and visits), visitors per day (the chart and the before and after comparisons), top sources, saved-list email visits, devices, and new and returning visitors. Counts of things people did (quizzes, gift opens, store clicks, shares) never use it, because someone who comes back to a tab left open also starts a session with no landing page. The funnel needs no filter, since its first step is already a page view.
+Visitor and visit counts also leave out bots that open the site without loading a page. GA starts a session for them but never gets a page view, so the session has no landing page ("(not set)" or empty); they were about a fifth of sessions in the 28 days to 12/21/26. The filter keeps sessions whose `landingPage` begins with `/`, and only reports marked `visits: true` in `workers-site/analytics.js` ask for it: the Visitors tile (people and visits), visitors per day (the chart and the before and after comparisons), top sources, saved-list email visits, devices, new and returning visitors, and the overview's visits by channel and by first page. Counts of things people did (quizzes, gift opens, store clicks, shares) never use it, because someone who comes back to a tab left open also starts a session with no landing page. The funnel needs no filter, since its first step is already a page view.
 
 If Google rejects the filter, those reports run again without it and the line at the top of the tab says visitor counts may run high (`botsFiltered: false` in the response). Reports run two batches at a time, and an "Exhausted concurrent requests" answer is retried after a short wait.
 
@@ -47,4 +67,4 @@ Optional: set `GA_PROPERTY_ID` (the numeric property ID) as a worker variable to
 
 ## Local preview
 
-`npm run dev`, then open `/review?tab=analytics&mock` to see the dashboard with sample data, or `&mock=missing` for the cards still waiting on custom dimensions (dev builds only; production never ships the sample data).
+`npm run dev`, then open `/review?tab=analytics&mock` to see the dashboard with sample data, or `&mock=missing` for the cards still waiting on custom dimensions (dev builds only; production never ships the sample data). `&mock=real` reads a saved report from `analytics-snapshot.local.json` in the project folder. Git ignores that file, because it holds real numbers; whichever period is picked, it shows the one that was saved.

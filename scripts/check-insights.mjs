@@ -96,18 +96,18 @@ check("takeaway (a): tiny bases are ignored", () => {
 
 const steps = (closed, users) => ({
   closed,
-  steps: ["Visited", "Started the quiz", "Finished the quiz", "Saw results", "Opened a gift", "Clicked to a store"].map((name, i) => ({ name, users: users[i] })),
+  steps: ["Visited", "Started the quiz", "Finished the quiz", "Saw results", "Clicked to a store"].map((name, i) => ({ name, users: users[i] })),
 });
 
 check("takeaway (b): the step that loses the most visitors", () => {
-  assert.equal(I.biggestLeak(steps(true, [1000, 280, 200, 195, 120, 60])), "72% of visitors leave without starting the quiz.");
-  assert.equal(I.biggestLeak(steps(true, [1000, 900, 800, 790, 300, 250])), "49% of visitors see results but leave without opening a gift.");
+  assert.equal(I.biggestLeak(steps(true, [1000, 280, 200, 195, 60])), "72% of visitors leave without starting the quiz.");
+  assert.equal(I.biggestLeak(steps(true, [1000, 900, 800, 790, 250])), "54% of visitors see results but leave without clicking to a store.");
 });
 
 check("takeaway (b): an open funnel only judges the first step", () => {
   // Saw results > finished (shared links), clicks > opens (card Buy buttons): only visit -> start counts.
-  assert.equal(I.biggestLeak(steps(false, [1000, 600, 400, 700, 100, 300])), "40% of visitors leave without starting the quiz.");
-  assert.equal(I.biggestLeak(steps(true, [0, 0, 0, 0, 0, 0])), null, "no visitors, no sentence");
+  assert.equal(I.biggestLeak(steps(false, [1000, 600, 400, 700, 300])), "40% of visitors leave without starting the quiz.");
+  assert.equal(I.biggestLeak(steps(true, [0, 0, 0, 0, 0])), null, "no visitors, no sentence");
 });
 
 const src = (sessionSource, sessions, storeClicks) => ({ sessionSource, sessions, engagedSessions: 0, storeClicks });
@@ -127,7 +127,7 @@ check("takeaway (c): direct traffic, a lone source, and a 0-visit source", () =>
 });
 
 check("takeaways: three without share data, none invented", () => {
-  const t = I.takeaways({ days: 30, current: cur, previous: prev, funnel: steps(true, [1000, 280, 200, 195, 120, 60]), sources: [src("google", 400, 40), src("producthunt.com", 200, 36)] });
+  const t = I.takeaways({ days: 30, current: cur, previous: prev, funnel: steps(true, [1000, 280, 200, 195, 60]), sources: [src("google", 400, 40), src("producthunt.com", 200, 36)] });
   assert.equal(t.length, 3);
   assert.deepEqual(I.takeaways({ days: 7, current: period(), previous: period(), funnel: { closed: false, steps: [] }, sources: [] }), []);
 });
@@ -396,12 +396,92 @@ check("takeaway (d): small numbers and close rates give no sentence", () => {
 });
 
 check("takeaways: the share sentence joins the list only when it qualifies", () => {
-  const base = { days: 30, current: cur, previous: prev, funnel: steps(true, [1000, 280, 200, 195, 120, 60]), sources: [src("google", 400, 40), src("producthunt.com", 200, 36)] };
+  const base = { days: 30, current: cur, previous: prev, funnel: steps(true, [1000, 280, 200, 195, 60]), sources: [src("google", 400, 40), src("producthunt.com", 200, 36)] };
   const shareRecipients = I.shareBreakdown(answerRows([["partner", 200, 18], ["friend", 300, 6], ["parent", 300, 3]]));
   const t = I.takeaways({ ...base, shareRecipients });
   assert.equal(t.length, 4);
   assert.match(t[3], /^People shopping for a partner/);
   assert.equal(I.takeaways({ ...base, shareRecipients: null }).length, 3);
+});
+
+/* ---------- the overview at the top of the tab ---------- */
+
+check("clickPlaces: results, gift pages, posts, and the rest", () => {
+  assert.deepEqual(I.clickPlaces([
+    { page: "/results", count: 5 }, { page: "/results/", count: 1 }, { page: "/gift/r620", count: 9 }, { page: "/blog/a-post", count: 2 },
+    { page: "/blog", count: 1 }, { page: "/", count: 3 }, { page: "/resultsy", count: 4 },
+  ]), { results: 6, giftPages: 9, posts: 3, other: 7 });
+});
+
+check("shopWeeks: whole weeks ending yesterday, never a part week", () => {
+  const days = [];
+  for (let d = "20261201", i = 0; i < 20; i++, d = I.addDays(d, 1)) days.push({ date: d, people: 1, resultsClicks: 2, otherClicks: 3 });
+  const w = I.shopWeeks(days, "20261220"); // 20 days of data, today is the last: 19 finished days hold two whole weeks
+  assert.deepEqual(w.map((x) => [x.start, x.end]), [["20261206", "20261212"], ["20261213", "20261219"]]);
+  assert.deepEqual([w[1].people, w[1].resultsClicks, w[1].otherClicks], [7, 14, 21], "today is left out");
+  assert.deepEqual(I.shopWeeks([], "20261220"), []);
+});
+
+const LANDINGS = [
+  { page: "/", visits: 100, clicks: 10 }, { page: "/gift/r1", visits: 50, clicks: 30 }, { page: "/gift/r2", visits: 5, clicks: 2 }, { page: "/gift/r3", visits: 4, clicks: 0 },
+  { page: "/blog/good", visits: 10, clicks: 8 }, { page: "/blog/quiet", visits: 25, clicks: 0 }, { page: "/blog/small", visits: 19, clicks: 0 }, { page: "/blog/gone", visits: 60, clicks: 0 },
+  { page: "/brands", visits: 40, clicks: 0 }, { page: "/gift-swap", visits: 7, clicks: 0 },
+];
+const TITLES = { good: "Good post", quiet: "Quiet post", small: "Small post" };
+
+check("landingGroups: a gift page with a big share of clicks stands alone, the rest are grouped", () => {
+  const g = I.landingGroups(LANDINGS, { r1: "Big Gift" });
+  assert.deepEqual(g.find((x) => x.key === "r1"), { key: "r1", label: "Big Gift (gift page)", visits: 50, clicks: 30, href: "/gift/r1" });
+  assert.deepEqual([g.find((x) => x.key === "gifts").visits, g.find((x) => x.key === "gifts").clicks], [9, 2]);
+  assert.equal(g.find((x) => x.key === "posts").visits, 114);
+  assert.equal(g.reduce((a, x) => a + x.visits, 0), LANDINGS.reduce((a, x) => a + x.visits, 0), "no visit is lost or counted twice");
+  assert.ok(!I.landingGroups([{ page: "/gift/r1", visits: 5, clicks: 0 }], {}).some((x) => x.key === "r1"), "no clicks anywhere, so nothing stands out");
+});
+
+check("postRows: only posts that are on the site, busiest first", () => {
+  assert.deepEqual(I.postRows(LANDINGS, TITLES).map((p) => p.slug), ["quiet", "small", "good"]);
+});
+
+const CLICKED = I.clickedGifts([
+  { name: "Both", clicks: 6 }, { name: "Big Gift", clicks: 30 }, { name: "Brand Only", clicks: 3 }, { name: "Retired", clicks: 1 }, { name: "Only opened", clicks: 0 },
+  { name: "(not set)", clicks: 50 },
+], [{ id: "r1", name: "Big Gift", hasAmazon: false }, { id: "r2", name: "Both", hasAmazon: true }, { id: "r4", name: "Brand Only", hasAmazon: false }]);
+
+check("clickedGifts: most clicked first, with whether each could earn", () => {
+  assert.deepEqual(CLICKED.map((g) => [g.name, g.id, g.clicks, g.hasAmazon]), [["Big Gift", "r1", 30, false], ["Both", "r2", 6, true], ["Brand Only", "r4", 3, false], ["Retired", null, 1, null]]);
+});
+
+const overview = (o = {}) => ({
+  people: { current: 200, previous: 100 }, places: { current: { results: 10, giftPages: 38, posts: 2, other: 0 }, previous: { results: 20, giftPages: 5, posts: 0, other: 0 } },
+  amazon: { current: 4, previous: 9 }, weeks: [], channels: [], landings: [], posts: I.postRows(LANDINGS, TITLES), clicked: CLICKED, relatedOpens: 1, requests: 6, ...o,
+});
+
+check("nextSteps: each rule speaks up with its numbers, in order", () => {
+  const s = I.nextSteps(overview(), 30);
+  assert.deepEqual(s.map((x) => x.key), ["results-rate", "big-non-earner", "quiet-posts", "no-amazon", "requests"]);
+  assert.match(s[0].why, /5\.0 store clicks, down from 20/);
+  assert.match(s[1].why, /30 of 50 store clicks \(60%\)/);
+  assert.match(s[1].why, /1 time\./);
+  assert.match(s[2].why, /“Quiet post” \(25 visits\)\. For comparison, “Good post” got 8 store clicks from 10 visits\./);
+  assert.match(s[3].why, /^It got 3 store clicks that can't pay: Brand Only\.$/, "the big one, gifts with Amazon, and retired gifts are left out");
+});
+
+check("nextSteps: thin data and good news say nothing", () => {
+  assert.ok(!I.nextSteps(overview({ people: { current: 200, previous: 40 } }), 30).some((x) => x.key === "results-rate"), "under 50 people before");
+  assert.ok(!I.nextSteps(overview({ people: { current: 60, previous: 100 } }), 30).some((x) => x.key === "results-rate"), "16.7 vs 20 is within a quarter");
+  assert.deepEqual(I.nextSteps(overview({ people: { current: 0, previous: 0 }, clicked: null, posts: [], requests: 4 }), 7), []);
+});
+
+check("headline: says which way shoppers and their clicks went, and what can earn", () => {
+  const h = (people, results, extra = {}) => I.headline(overview({
+    people: { current: people, previous: 100 }, places: { current: { results, giftPages: 0, posts: 0, other: 0 }, previous: { results: 20, giftPages: 0, posts: 0, other: 0 } }, amazon: null, ...extra,
+  }), 30);
+  assert.equal(h(200, 10), "More people saw gift results than in the 30 days before, but they clicked through to stores less often.");
+  assert.equal(h(200, 60), "More people saw gift results than in the 30 days before, and they clicked through to stores more often.");
+  assert.equal(h(50, 20), "Fewer people saw gift results than in the 30 days before, but they clicked through to stores more often.");
+  assert.equal(h(100, 20), "About as many people saw gift results as in the 30 days before, and they clicked through to stores about as often.");
+  assert.match(h(200, 10, { amazon: { current: 2, previous: 0 } }), / 20% of store clicks went to Amazon, the only ones that can earn a commission\.$/);
+  assert.equal(I.headline(overview({ people: { current: 0, previous: 9 } }), 7), "Nobody saw results in this period.");
 });
 
 /* ---------- the worker's GA requests (workers-site/analytics.js) ---------- */
@@ -462,17 +542,31 @@ async function runWorker(refuse = () => null) {
 const eventNames = (req) => JSON.stringify(req.dimensionFilter).includes('"eventName"');
 
 const normal = await runWorker();
-check("bot filter: only the six visitor and visit reports carry it", () => {
+check("bot filter: only the visitor and visit reports carry it", () => {
   assert.equal(normal.body.ok, true, normal.body.detail);
   const filtered = normal.requests.filter(hasBotFilter);
   const shape = (r) => [(r.dimensions || []).map((d) => d.name).join("+") || "total", r.metrics.map((m) => m.name).join("+")].join(": ");
   assert.deepEqual(filtered.map(shape).sort(), [
-    "date: activeUsers", "deviceCategory: sessions", "newVsReturning: activeUsers", "sessionSource: sessions+engagedSessions", "total: activeUsers+sessions", "total: sessions",
+    "date: activeUsers", "deviceCategory: sessions", "landingPage: sessions", "newVsReturning: activeUsers", "sessionDefaultChannelGroup: sessions",
+    "sessionSource: sessions+engagedSessions", "total: activeUsers+sessions", "total: sessions",
   ]);
   assert.ok(!filtered.some(eventNames), "never on quizzes, opens, or store clicks");
   assert.ok(!normal.funnels.some(hasBotFilter), "the funnel already starts from page views");
   assert.equal(normal.body.botsFiltered, true);
   assert.equal(normal.body.kpis.current.visitors, 80);
+});
+
+check("funnel: every step is a page view or an event, never a page path, which GA refuses", () => {
+  const steps = normal.funnels[0].funnel.steps;
+  assert.deepEqual(steps.map((s) => s.name), ["Visited", "Started the quiz", "Finished the quiz", "Saw results", "Clicked to a store"]);
+  assert.ok(!JSON.stringify(steps).includes("pagePath"));
+});
+
+check("overview: an account with no clicks yet still gets every section", () => {
+  const o = normal.body.overview;
+  assert.deepEqual(o.places.current, { results: 0, giftPages: 0, posts: 0, other: 0 });
+  assert.deepEqual([o.landings, o.posts, o.channels, o.clicked, o.amazon], [[], [], [], [], { current: 0, previous: 0 }]);
+  assert.equal(o.weeks.length, 8);
 });
 
 check("bot filter: internal flags never reach Google", () => {
@@ -486,6 +580,14 @@ check("bot filter: when GA rejects it, visitors come back unfiltered and the pag
   assert.equal(refused.body.ok, true, refused.body.detail);
   assert.equal(refused.body.botsFiltered, false);
   assert.equal(refused.body.kpis.current.visitors, 100);
+});
+
+const noOverview = await runWorker((reqs) => (reqs.some((r) => (r.dimensions || []).some((d) => d.name === "landingPage")) ? { status: 400, message: "landingPage is odd today" } : null));
+check("overview: if GA refuses one of its reports, the rest of the tab still loads", () => {
+  assert.equal(noOverview.body.ok, true, noOverview.body.detail);
+  assert.equal(noOverview.body.overview, null);
+  assert.match(noOverview.body.overviewError, /odd today/);
+  assert.equal(noOverview.body.kpis.current.visitors, 80, "visitors keep their bot filter");
 });
 
 const busy = await runWorker((_, n) => (n === 0 ? { status: 429, message: "Exhausted concurrent requests quota. Please wait." } : null));

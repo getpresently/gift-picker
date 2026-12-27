@@ -171,8 +171,7 @@ const LEAK_PHRASES: Record<string, string> = {
   "Started the quiz": "leave without starting the quiz",
   "Finished the quiz": "start the quiz but leave before finishing it",
   "Saw results": "finish the quiz but never reach the results",
-  "Opened a gift": "see results but leave without opening a gift",
-  "Clicked to a store": "open a gift but leave without clicking to a store",
+  "Clicked to a store": "see results but leave without clicking to a store",
 };
 
 /**
@@ -227,10 +226,9 @@ export function takeaways(input: {
 export function fallbackFunnel(p: PeriodData): Funnel["steps"] {
   return [
     { name: "Visited", users: p.totals.activeUsers ?? 0 },
-    { name: "Started the quiz", users: ev(p, "quiz_start").totalUsers },
+    { name: "Started the quiz", users: Math.max(ev(p, "quiz_start").totalUsers, ev(p, "quiz_step_view").totalUsers) },
     { name: "Finished the quiz", users: ev(p, "quiz_complete").totalUsers },
     { name: "Saw results", users: p.results.users },
-    { name: "Opened a gift", users: ev(p, "gift_open").totalUsers },
     { name: "Clicked to a store", users: ev(p, "gift_buy_click").totalUsers },
   ];
 }
@@ -519,4 +517,220 @@ export function mostSharedRecipient(b: ShareBreakdown | null): string | null {
   if (lift < MIN_SHARE_LIFT) return null;
   const who = RECIPIENT_PHRASES[best.value] ?? best.value;
   return `People shopping for ${who} shared their picks ${fmtRate(lift)} times as often as average, ${fmtRate(best.per100)} shares per 100 finished quizzes compared with ${fmtRate(b.per100)} across all recipients.`;
+}
+
+/* ---------------- the overview: shoppers, clicks, and what to do next ---------------- */
+
+/** Where on the site a store click happened. */
+export type PlaceKey = "results" | "giftPages" | "posts" | "other";
+export type Places = Record<PlaceKey, number>;
+
+const GIFT_PAGE = /^\/gift\/(r\d+)\/?$/;
+const POST_PAGE = /^\/blog\/([a-z0-9-]+)\/?$/;
+
+export function placeOf(path: string): PlaceKey {
+  if (/^\/results(\/|$)/.test(path)) return "results";
+  if (/^\/gift\//.test(path)) return "giftPages";
+  if (/^\/blog(\/|$)/.test(path)) return "posts";
+  return "other";
+}
+
+export function clickPlaces(rows: { page: string; count: number }[]): Places {
+  const out: Places = { results: 0, giftPages: 0, posts: 0, other: 0 };
+  for (const r of rows) out[placeOf(r.page)] += r.count;
+  return out;
+}
+
+/** One finished seven-day stretch of the daily series. */
+export type ShopDay = { date: string; people: number; resultsClicks: number; otherClicks: number };
+export type Week = { start: string; end: string; people: number; resultsClicks: number; otherClicks: number };
+
+/** Seven-day stretches ending yesterday, oldest first, so no bar is ever a part week. People are counted once per day. */
+export function shopWeeks(days: ShopDay[], today: string, count = 8): Week[] {
+  const byDate = new Map(days.map((d) => [d.date, d]));
+  const first = days.reduce((a, d) => (d.date < a ? d.date : a), today);
+  const out: Week[] = [];
+  for (let end = addDays(today, -1), i = 0; i < count; i++, end = addDays(end, -7)) {
+    const start = addDays(end, -6);
+    if (start < first) break;
+    const w: Week = { start, end, people: 0, resultsClicks: 0, otherClicks: 0 };
+    for (let d = start; d <= end; d = addDays(d, 1)) {
+      const r = byDate.get(d);
+      if (!r) continue;
+      w.people += r.people;
+      w.resultsClicks += r.resultsClicks;
+      w.otherClicks += r.otherClicks;
+    }
+    out.unshift(w);
+  }
+  return out;
+}
+
+/** Visits that began on a page, and the store clicks made in those visits. */
+export type Landing = { page: string; visits: number; clicks: number };
+export type LandingGroup = { key: string; label: string; visits: number; clicks: number; href?: string };
+export type PostRow = { slug: string; title: string; visits: number; clicks: number };
+
+/** A gift page gets its own row when it brings at least this share of all store clicks. */
+const BIG_SHARE = 0.2;
+
+/** Landing pages in the groups Dalia can act on. One gift page with a big share of the clicks stands alone. */
+export function landingGroups(rows: Landing[], giftNames: Record<string, string>): LandingGroup[] {
+  const all = rows.reduce((a, r) => a + r.clicks, 0);
+  const groups = new Map<string, LandingGroup>();
+  const add = (key: string, label: string, r: Landing, href?: string) => {
+    const g = groups.get(key) ?? { key, label, visits: 0, clicks: 0, href };
+    g.visits += r.visits;
+    g.clicks += r.clicks;
+    groups.set(key, g);
+  };
+  for (const r of rows) {
+    const gift = r.page.match(GIFT_PAGE)?.[1];
+    if (gift && all > 0 && r.clicks / all >= BIG_SHARE) add(gift, `${giftNames[gift] ?? gift} (gift page)`, r, `/gift/${gift}`);
+    else if (gift) add("gifts", "Other gift pages", r);
+    else if (r.page === "/") add("home", "Home page", r, "/");
+    else if (/^\/blog(\/|$)/.test(r.page)) add("posts", "Blog posts", r, "/blog");
+    else if (r.page.startsWith("/quiz")) add("quiz", "Quiz", r, "/quiz");
+    else if (r.page.startsWith("/results")) add("results", "Results (shared or saved links)", r);
+    else if (r.page.startsWith("/brands")) add("brands", "For brands (not shoppers)", r, "/brands");
+    else add("rest", "Everything else", r);
+  }
+  return [...groups.values()].sort((a, b) => b.visits - a.visits);
+}
+
+export function postRows(rows: Landing[], titles: Record<string, string>): PostRow[] {
+  const m = new Map<string, PostRow>();
+  for (const r of rows) {
+    const slug = r.page.match(POST_PAGE)?.[1];
+    if (!slug || !titles[slug]) continue;
+    const p = m.get(slug) ?? { slug, title: titles[slug], visits: 0, clicks: 0 };
+    p.visits += r.visits;
+    p.clicks += r.clicks;
+    m.set(slug, p);
+  }
+  return [...m.values()].sort((a, b) => b.visits - a.visits || b.clicks - a.clicks);
+}
+
+/** A gift people clicked through to a store; `hasAmazon` is null when the gift is no longer live. */
+export type ClickedGift = { id: string | null; name: string; clicks: number; hasAmazon: boolean | null };
+
+export function clickedGifts(gifts: { name: string; clicks: number }[], catalog: { id: string; name: string; hasAmazon: boolean }[]): ClickedGift[] {
+  const byName = new Map(catalog.map((g) => [g.name, g]));
+  return gifts
+    .filter((g) => g.clicks > 0 && g.name && g.name !== "(not set)")
+    .map((g) => {
+      const live = byName.get(g.name);
+      return { id: live?.id ?? null, name: g.name, clicks: g.clicks, hasAmazon: live ? live.hasAmazon : null };
+    })
+    .sort((x, y) => y.clicks - x.clicks || x.name.localeCompare(y.name));
+}
+
+export type ChannelRow = { channel: string; visits: number; clicks: number };
+
+export type Overview = {
+  /** People who saw a results page. */
+  people: { current: number; previous: number };
+  places: { current: Places; previous: Places };
+  /** Store clicks that went to Amazon, the only ones that can pay a commission. */
+  amazon: { current: number; previous: number } | null;
+  weeks: Week[];
+  channels: ChannelRow[];
+  landings: LandingGroup[];
+  posts: PostRow[];
+  clicked: ClickedGift[] | null;
+  /** Taps on "More gifts like this" on gift pages. */
+  relatedOpens: number;
+  /** People who asked for more ideas on results. */
+  requests: number;
+};
+
+export const placeTotal = (p: Places) => p.results + p.giftPages + p.posts + p.other;
+
+export type NextStep = { key: string; title: string; why: string; href?: string; link?: string };
+
+/** Both periods need this many people on results before their click rates are compared. */
+const MIN_PEOPLE = 50;
+const MIN_POST_VISITS = 20;
+const MIN_POST_CLICKS = 5;
+const nameList = (names: string[], max = 4) => {
+  const shown = names.slice(0, max);
+  const more = names.length - shown.length;
+  if (more > 0) return `${shown.join(", ")}, and ${more} more`;
+  if (shown.length < 3) return shown.join(" and ");
+  return `${shown.slice(0, -1).join(", ")}, and ${shown[shown.length - 1]}`;
+};
+const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+/** What to work on, most valuable first. Each step needs enough data behind it, so a quiet week can come back empty. */
+export function nextSteps(o: Overview, days: number): NextStep[] {
+  const out: NextStep[] = [];
+  const all = placeTotal(o.places.current);
+
+  const now = o.people.current >= MIN_PEOPLE ? per100(o.places.current.results, o.people.current) : null;
+  const before = o.people.previous >= MIN_PEOPLE ? per100(o.places.previous.results, o.people.previous) : null;
+  if (now != null && before != null && now < before * 0.75) {
+    out.push({
+      key: "results-rate",
+      title: "Find out why fewer people click through from their results",
+      why: `Every 100 people who saw results made ${fmtRate(now)} store clicks, down from ${fmtRate(before)} in the ${days} days before. Try the most common searches yourself and look hard at the first 10 gifts.`,
+      href: "/quiz", link: "Open the quiz",
+    });
+  }
+
+  const big = o.clicked?.find((g) => all > 0 && g.clicks / all >= BIG_SHARE && g.hasAmazon === false);
+  if (big) {
+    out.push({
+      key: "big-non-earner",
+      title: `Turn ${big.name} traffic into something that earns`,
+      why: `It gets ${fmt(big.clicks)} of ${fmt(all)} store clicks (${fmtShare(big.clicks / all)}) and has no Amazon link, so none of them can pay. Across all gift pages, people tapped More gifts like this only ${plural(o.relatedOpens, "time")}. Try showing gifts with Amazon links near the top of that page.`,
+      ...(big.id ? { href: `/gift/${big.id}`, link: "Open its gift page" } : {}),
+    });
+  }
+
+  const best = o.posts.filter((p) => p.clicks >= MIN_POST_CLICKS).sort((a, b) => b.clicks / b.visits - a.clicks / a.visits)[0];
+  const quiet = o.posts.filter((p) => p.visits >= MIN_POST_VISITS && p.clicks === 0);
+  if (quiet.length) {
+    out.push({
+      key: "quiet-posts",
+      title: `Fix ${plural(quiet.length, "post")} that ${quiet.length === 1 ? "gets" : "get"} readers but no store clicks`,
+      why: `${nameList(quiet.map((p) => `“${p.title}” (${plural(p.visits, "visit")})`), 3)}.${best ? ` For comparison, “${best.title}” got ${plural(best.clicks, "store click")} from ${plural(best.visits, "visit")}.` : ""}`,
+      href: `/blog/${quiet[0].slug}`, link: "Open the busiest one",
+    });
+  }
+
+  const unpaid = (o.clicked ?? []).filter((g) => g.hasAmazon === false && g !== big);
+  if (unpaid.length) {
+    const clicks = unpaid.reduce((a, g) => a + g.clicks, 0);
+    out.push({
+      key: "no-amazon",
+      title: `Find an Amazon link or an affiliate program for ${plural(unpaid.length, "clicked gift")}`,
+      why: `${unpaid.length === 1 ? "It" : "Together they"} got ${plural(clicks, "store click")} that can't pay: ${nameList(unpaid.map((g) => g.name))}.`,
+    });
+  }
+
+  if (o.requests >= 5) {
+    out.push({
+      key: "requests",
+      title: `Read what ${fmt(o.requests)} people asked for`,
+      why: "They saw their results and still wanted more ideas. Their searches are in the Requests tab of the catalog sheet.",
+    });
+  }
+  return out;
+}
+
+/** What the tiles add up to, in plain words: more or fewer shoppers, clicking more or less often, and how much of it can earn. */
+export function headline(o: Overview, days: number): string {
+  if (!o.people.current) return "Nobody saw results in this period.";
+  const way = (cur: number | null, prev: number | null) => {
+    const c = change(cur, prev);
+    return !c || c.kind === "flat" ? 0 : c.kind === "down" ? -1 : 1;
+  };
+  const people = way(o.people.current, o.people.previous);
+  const rate = way(per100(o.places.current.results, o.people.current), per100(o.places.previous.results, o.people.previous));
+  const who = people ? `${people > 0 ? "More" : "Fewer"} people saw gift results than in the ${days} days before` : `About as many people saw gift results as in the ${days} days before`;
+  const joiner = people && rate && people !== rate ? "but" : "and";
+  const how = rate ? (rate > 0 ? "more often" : "less often") : "about as often";
+  const all = placeTotal(o.places.current);
+  const earning = o.amazon && all ? ` ${fmtShare(o.amazon.current / all)} of store clicks went to Amazon, the only ones that can earn a commission.` : "";
+  return `${who}, ${joiner} they clicked through to stores ${how}.${earning}`;
 }

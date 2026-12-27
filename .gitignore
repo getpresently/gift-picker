@@ -28,3 +28,6 @@ yarn.lock
 # local tooling
 /.claude/
 /.design-ref/
+
+# saved copies of real analytics numbers for the local preview
+*.local.json

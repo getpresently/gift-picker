@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ClaySurface } from "./clay/ClaySurface";
 import { useIsMobile } from "../hooks/useIsMobile";
@@ -7,9 +7,14 @@ import { INTEREST_LABELS } from "../data/gifts";
 import { RESULTS_BANDS } from "../data/analytics";
 import { CHANGES } from "../data/changes";
 import {
-  addDays, beforeAfter, change, fmt, fmtKpi, fmtRate, fmtShare, giftStats, kpis, lowClickGifts, mostCopiedGifts, mostOpenedGifts, NA,
-  per100, rarelyTappedGifts, shareBreakdown, shareTotals, takeaways,
-  type ChangeImpact, type CopiedGift, type DailyRow, type Funnel, type GiftStat, type KpiKey, type Kpis, type OpenedGift,
+  cap, Card, changeText, CORAL, DataTable, dayLabel, Empty, FILLS_IN, GRID, HBars, INK, INK_2, INK_3, linkButton, needsDim, pct, PLUM, SANS, sourceLabel,
+  Stat, Tip,
+} from "./analyticsUi";
+import { AnalyticsOverview } from "./AnalyticsOverview";
+import {
+  addDays, beforeAfter, change, clickedGifts, fmt, fmtKpi, fmtRate, fmtShare, giftStats, kpis, landingGroups, lowClickGifts, mostCopiedGifts, mostOpenedGifts, NA,
+  per100, postRows, rarelyTappedGifts, shareBreakdown, shareTotals, shopWeeks, takeaways,
+  type ChangeImpact, type CopiedGift, type DailyRow, type Funnel, type GiftStat, type KpiKey, type Kpis, type OpenedGift, type Overview,
   type PeriodData, type SeenGift, type ShareBreakdown, type ShareTotals, type SourceRow, type WindowStats,
 } from "../data/insights";
 
@@ -22,6 +27,10 @@ import {
 
 type Report = {
   ok: true;
+  /** Shoppers, store clicks, and what to do next: everything above "All the details". */
+  overview: Overview | null;
+  /** Why the overview is missing, when Google refused one of its reports. */
+  overviewError?: string;
   /** GiftSwapper's events and pages (it reports into this property). */
   giftSwapper?: SwapReport;
   days: number;
@@ -61,20 +70,6 @@ type Report = {
 };
 type Failure = { ok: false; error: string; detail?: string };
 
-const INK = "#231410";
-const INK_2 = "rgba(35,20,16,0.62)";
-const INK_3 = "rgba(35,20,16,0.42)";
-const GRID = "rgba(35,20,16,0.08)";
-const CORAL = "#E64B45"; // sequential and series 1 (Amazon)
-const PLUM = "#7E3F71"; // series 2 (brand stores) and change markers; validated pair, light surface
-const SANS = "Geist, sans-serif";
-
-const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : NA);
-const dayLabel = (d: string) => new Date(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const sourceLabel = (s: string) => (s === "(direct)" ? "Direct" : s);
-const FILLS_IN = "Fills in from the day this was turned on.";
-const needsDim = (dim: string) => `Needs the ${dim} custom dimension (see the note above).`;
 
 const optionLabel = (qid: string, v: string) => {
   const q = QUESTIONS.find((x) => x.id === qid);
@@ -84,146 +79,6 @@ const recipientLabel = (v: string) => optionLabel("recipient", v) ?? v;
 const occasionLabel = (v: string) => optionLabel("occasion", v) ?? v;
 const interestLabel = (v: string) => optionLabel("interests", v) ?? INTEREST_LABELS[v]?.[0] ?? v;
 const BAND_LABELS: Record<string, string> = { none: "No results", "under 8": "Fewer than 8", "8 to 19": "8 to 19", "20 plus": "20 or more" };
-
-/* ---------------- shared pieces ---------------- */
-
-function Card({ title, sub, children, table }: { title: string; sub?: string; children: ReactNode; table?: ReactNode }) {
-  const [showTable, setShowTable] = useState(false);
-  return (
-    <ClaySurface tint="cream" style={{ padding: 22, marginBottom: 18 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline", marginBottom: 14 }}>
-        <div>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 16, color: INK }}>{title}</div>
-          {sub && <div style={{ fontFamily: SANS, fontSize: 13, color: INK_2, marginTop: 3, lineHeight: 1.45 }}>{sub}</div>}
-        </div>
-        {table && (
-          <button type="button" onClick={() => setShowTable((v) => !v)} style={linkButton}>
-            {showTable ? "Show chart" : "Show table"}
-          </button>
-        )}
-      </div>
-      {showTable && table ? table : children}
-    </ClaySurface>
-  );
-}
-
-const linkButton: CSSProperties = {
-  background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: SANS, fontSize: 13,
-  color: INK_2, textDecoration: "underline", textUnderlineOffset: 3, whiteSpace: "nowrap",
-};
-
-function DataTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
-  return (
-    <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: SANS, fontSize: 13, color: INK }}>
-      <thead>
-        <tr>
-          {head.map((h, i) => (
-            <th key={`${h}-${i}`} style={{ textAlign: i ? "right" : "left", fontWeight: 600, color: INK_2, padding: "6px 4px", borderBottom: `1px solid ${GRID}` }}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, ri) => (
-          <tr key={ri}>
-            {r.map((c, ci) => (
-              <td key={ci} style={{ textAlign: ci ? "right" : "left", padding: "6px 4px", borderBottom: `1px solid ${GRID}`, fontVariantNumeric: ci ? "tabular-nums" : undefined }}>{c}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/**
- * Hover or focus tooltip. `lines` turns it into a wrapping box (one line each);
- * `align` keeps a wide box inside the card near the chart's edges.
- */
-function Tip({ text, lines, align = "center", children, style }: {
-  text: string; lines?: string[]; align?: "left" | "center" | "right"; children: ReactNode; style?: CSSProperties;
-}) {
-  const [show, setShow] = useState(false);
-  const place: CSSProperties = align === "left" ? { left: 0 } : align === "right" ? { right: 0 } : { left: "50%", transform: "translateX(-50%)" };
-  return (
-    <span
-      tabIndex={0}
-      aria-label={lines ? lines.join(". ") : text}
-      onPointerEnter={() => setShow(true)}
-      onPointerLeave={() => setShow(false)}
-      onFocus={() => setShow(true)}
-      onBlur={() => setShow(false)}
-      style={{ position: "relative", display: "block", outline: "none", ...style }}
-    >
-      {children}
-      {show && (
-        <span style={{
-          position: "absolute", bottom: "calc(100% + 6px)", zIndex: 5, ...place,
-          background: INK, color: "#FFF8EE", fontFamily: SANS, fontSize: 12, padding: "6px 9px", borderRadius: 8,
-          pointerEvents: "none", lineHeight: 1.45,
-          ...(lines ? { whiteSpace: "normal", width: 250 } : { whiteSpace: "nowrap" }),
-        }}>
-          {lines ? (
-            <>
-              <span style={{ display: "block", fontWeight: 600 }}>{text}</span>
-              {lines.map((l) => <span key={l} style={{ display: "block" }}>{l}</span>)}
-            </>
-          ) : text}
-        </span>
-      )}
-    </span>
-  );
-}
-
-function Empty({ text }: { text: string }) {
-  return <div style={{ fontFamily: SANS, fontSize: 13, color: INK_2, padding: "8px 0" }}>{text}</div>;
-}
-
-/* ---------------- stat tiles ---------------- */
-
-function changeText(c: ReturnType<typeof change>, days: number): string | null {
-  if (!c) return null;
-  const vs = `vs previous ${days} days`;
-  if (c.kind === "new") return `New, none in the previous ${days} days`;
-  if (c.kind === "flat") return `No change ${vs}`;
-  return `${c.kind === "up" ? "↑" : "↓"} ${Math.abs(c.pct)}% ${vs}`;
-}
-
-function Stat({ label, value, note, delta }: { label: string; value: string; note?: string; delta?: string | null }) {
-  return (
-    <ClaySurface tint="cream" style={{ padding: "16px 18px" }}>
-      <div style={{ fontFamily: SANS, fontSize: 13, color: INK_2 }}>{label}</div>
-      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: INK, marginTop: 4, letterSpacing: "-0.01em" }}>{value}</div>
-      {delta && <div style={{ fontFamily: SANS, fontSize: 12, color: INK, marginTop: 4, fontVariantNumeric: "tabular-nums" }}>{delta}</div>}
-      {note && <div style={{ fontFamily: SANS, fontSize: 12, color: INK_3, marginTop: 4 }}>{note}</div>}
-    </ClaySurface>
-  );
-}
-
-/* ---------------- charts ---------------- */
-
-/**
- * Horizontal bars, one hue, value at the tip. All rows share one grid, so every
- * bar is measured against the same track and lengths stay comparable on phones.
- */
-function HBars({ items, sub }: { items: { label: string; value: number; tip: string }[]; sub?: (v: number, i: number) => string }) {
-  const max = Math.max(1, ...items.map((i) => i.value));
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(80px, min(170px, 36%)) minmax(0, 1fr) auto", columnGap: 12, rowGap: 10, alignItems: "center" }}>
-      {items.map((it, i) => (
-        <Fragment key={it.label}>
-          <div style={{ fontFamily: SANS, fontSize: 13, color: INK, overflowWrap: "anywhere" }}>{it.label}</div>
-          <Tip text={it.tip}>
-            <div style={{ width: `${Math.max(1.5, (it.value / max) * 100)}%`, height: 20, background: CORAL, borderRadius: "0 4px 4px 0" }} />
-          </Tip>
-          <span style={{ fontFamily: SANS, fontSize: 13, color: INK, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-            {fmt(it.value)}
-            {sub && <span style={{ color: INK_3 }}> {sub(it.value, i)}</span>}
-          </span>
-        </Fragment>
-      ))}
-    </div>
-  );
-}
 
 type Marks = Map<string, string[]>;
 
@@ -520,7 +375,8 @@ const RANGES = [7, 30, 90] as const;
 /**
  * Dev only: `npm run dev`, then /review?tab=analytics&mock shows sample data
  * without the password (&mock=missing shows the cards still waiting on GA
- * custom dimensions). Null in production builds, so the sample data is dropped.
+ * custom dimensions, &mock=real a saved copy of real numbers in
+ * analytics-snapshot.local.json, which git ignores). Null in production builds, so the sample data is dropped.
  */
 export function mockVariant(): string | null {
   return import.meta.env.DEV ? new URLSearchParams(window.location.search).get("mock") : null;
@@ -540,7 +396,13 @@ export function ReviewAnalytics({ secret }: { secret: string }) {
     setLoading(true);
     let next: Report | Failure;
     const mock = mockVariant();
-    if (mock !== null) next = mockReport(days, mock);
+    if (mock === "real") {
+      try {
+        next = (await (await fetch("/analytics-snapshot.local.json")).json()) as Report;
+      } catch {
+        next = { ok: false, error: "network" };
+      }
+    } else if (mock !== null) next = mockReport(days, mock);
     else {
       try {
         const res = await fetch(`/api/analytics?days=${days}${fresh ? "&fresh=1" : ""}`, { headers: { "x-review-secret": secret } });
@@ -667,14 +529,14 @@ function Dashboard({ r }: { r: Report }) {
         </ClaySurface>
       )}
 
-      {r.takeaways.length > 0 && (
-        <ClaySurface tint="cream" style={{ padding: "16px 20px", marginBottom: 18 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 14, color: INK, marginBottom: 8 }}>Takeaways</div>
-          <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6, fontFamily: SANS, fontSize: 14, color: INK, lineHeight: 1.45 }}>
-            {r.takeaways.map((t) => <li key={t}>{t}</li>)}
-          </ul>
+      {r.overview ? <AnalyticsOverview o={r.overview} days={r.days} /> : (
+        <ClaySurface tint="butter" style={{ padding: 16, marginBottom: 18, fontFamily: SANS, fontSize: 14, color: INK, lineHeight: 1.5 }}>
+          The summary didn't load this time. Everything else is below. Google said: {r.overviewError}
         </ClaySurface>
       )}
+
+      <details open={!r.overview} style={{ marginTop: 10 }}>
+        <summary style={{ fontFamily: SANS, fontWeight: 600, fontSize: 18, color: INK, cursor: "pointer", padding: "10px 0", marginBottom: 10 }}>All the details</summary>
 
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))", gap: 14, marginBottom: 18 }}>
         {tile("visitors", "Visitors", `${fmt(r.totals.sessions ?? 0)} visits`)}
@@ -840,6 +702,7 @@ function Dashboard({ r }: { r: Report }) {
         From Google Analytics, so visitors with ad blockers are not counted. Numbers refresh every 10 minutes. Changes on
         the tiles compare with the previous {r.days} days; the current period includes today so far.
       </div>
+      </details>
     </>
   );
 }
@@ -893,7 +756,7 @@ function mockReport(days: number, variant: string | null): Report {
   const funnel: Funnel = { closed: true, steps: [
     { name: "Visited", users: v }, { name: "Started the quiz", users: Math.round(v * 0.56) },
     { name: "Finished the quiz", users: Math.round(v * 0.41) }, { name: "Saw results", users: Math.round(v * 0.4) },
-    { name: "Opened a gift", users: Math.round(v * 0.26) }, { name: "Clicked to a store", users: Math.round(v * 0.14) },
+    { name: "Clicked to a store", users: Math.round(v * 0.14) },
   ] };
   const scale = v / 1400;
   const n = (x: number) => Math.round(x * scale);
@@ -946,8 +809,37 @@ function mockReport(days: number, variant: string | null): Report {
     ["partner", 310, 7.5], ["friend", 220, 3.2], ["parent", 180, 2.4], ["sibling", 96, 3.1], ["self", 74, 0.8], ["child", 61, 2.2],
     ["coworker", 40, 4.4], ["grandparent", 22, 1.5], ["mentor", 12, 6],
   ]));
+  // Sample pages, posts, and gifts for the overview, scaled like the rest.
+  const places = (p: PeriodData, onResults: number) => {
+    const all = p.events.gift_buy_click?.eventCount ?? 0;
+    const results = Math.round(all * onResults);
+    const posts = Math.round(all * 0.05);
+    return { results, posts, giftPages: all - results - posts, other: 0 };
+  };
+  const placesNow = places(current, 0.35);
+  const landings = ([
+    ["/", 700, 60], ["/gift/r620", 260, 110], ["/gift/r878", 40, 8], ["/quiz", 120, 14], ["/results", 40, 4], ["/brands", 60, 0],
+    ["/blog/last-minute-amazon-gifts", 34, 12], ["/blog/how-much-to-spend-on-a-coworker-gift", 60, 0],
+  ] as const).map(([page, visits, c]) => ({ page, visits: n(visits), clicks: n(c) }));
+  const overview: Overview = {
+    people: { current: current.results.users, previous: previous.results.users },
+    places: { current: placesNow, previous: places(previous, 0.6) },
+    amazon: { current: Math.round((current.events.gift_buy_click?.eventCount ?? 0) * 0.3), previous: Math.round((previous.events.gift_buy_click?.eventCount ?? 0) * 0.45) },
+    weeks: shopWeeks(series.map((d) => ({ date: d.date, people: d.quizFinishers, resultsClicks: Math.round(d.storeClicks * 0.4), otherClicks: Math.round(d.storeClicks * 0.6) })), today),
+    channels: [["Organic Search", 640, 150], ["Direct", 420, 12], ["AI Assistant", 60, 9], ["Organic Social", 24, 2]]
+      .map(([channel, visits, c]) => ({ channel: String(channel), visits: n(Number(visits)), clicks: n(Number(c)) })),
+    landings: landingGroups(landings, { r620: "Claude Pro Gift Subscription" }),
+    posts: postRows(landings, { "last-minute-amazon-gifts": "Last-minute Amazon gifts", "how-much-to-spend-on-a-coworker-gift": "How much to spend on a coworker gift" }),
+    clicked: missing ? null : clickedGifts([
+      { name: "Claude Pro Gift Subscription", clicks: n(110) }, { name: "Sound Clock: Alarmo", clicks: n(41) }, { name: "Bandcamp Gift Card", clicks: n(8) },
+    ], [
+      { id: "r620", name: "Claude Pro Gift Subscription", hasAmazon: false }, { id: "r846", name: "Sound Clock: Alarmo", hasAmazon: true },
+      { id: "r878", name: "Bandcamp Gift Card", hasAmazon: false },
+    ]),
+    relatedOpens: n(6), requests: current.events.request_more?.totalUsers ?? 0,
+  };
   return {
-    ok: true, days, generatedAt: new Date().toISOString(), today,
+    ok: true, overview, days, generatedAt: new Date().toISOString(), today,
     botsFiltered: true, missingDims: missing ? ["gift_name", "recipient", "interest", "results_band", "occasion", "method", "share_type", "source"] : noSource ? ["source"] : [],
     totals: current.totals, events: current.events, results: current.results,
     kpis: { current: kpis(current), previous: kpis(previous) },

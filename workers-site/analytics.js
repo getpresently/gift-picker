@@ -19,9 +19,10 @@
 
 import { APPS_SCRIPT_URL, GIFT_PATH, GIFTS_KEY } from "./config.js";
 import { CHANGES } from "../src/data/changes.ts";
+import { POSTS } from "../src/data/posts.ts";
 import {
-  addDays, beforeAfter, fallbackFunnel, fillDays, giftStats, kpis, lowClickGifts, mostCopiedGifts, mostOpenedGifts, rarelyTappedGifts,
-  shareBreakdown, shareTotals, takeaways, todayIn,
+  addDays, beforeAfter, clickedGifts, clickPlaces, fallbackFunnel, fillDays, giftStats, kpis, landingGroups, lowClickGifts, mostCopiedGifts,
+  mostOpenedGifts, placeOf, postRows, rarelyTappedGifts, shareBreakdown, shareTotals, shopWeeks, takeaways, todayIn,
 } from "../src/data/insights.ts";
 
 const MEASUREMENT_ID = "G-4TNQSM74DH";
@@ -46,9 +47,9 @@ const CARD_SOURCES = ["top_pick", "grid"];
 const SERIES_DAYS = 90;
 const DAILY_EVENTS = ["quiz_start", "quiz_step_view", "quiz_complete", "gift_open", "gift_buy_click"];
 const COUNT_EVENTS = [
-  "quiz_start", "quiz_complete", "gift_open", "gift_buy_click", "results_load_more",
+  "quiz_start", "quiz_step_view", "quiz_complete", "gift_open", "gift_buy_click", "results_load_more",
   "results_refine", "gift_save", "gift_share", "request_more", "gift_link_copy", "share_open",
-  "saved_open", "saved_email_sent", "gift_swap_click",
+  "saved_open", "saved_email_sent", "gift_swap_click", "gift_related_open",
 ];
 // GiftSwapper's events (its app reports into this property), counted across both hosts.
 const SWAP_EVENTS = ["gift_swap_notify", "gift_swap_paid", "gift_swap_upgrade", "gift_swap_look", "gift_swap_egg"];
@@ -76,7 +77,7 @@ export async function serveAnalytics(request, url) {
 
   const days = ALLOWED_DAYS.includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 30;
   const fresh = url.searchParams.get("fresh") === "1";
-  const cacheKey = `analytics:v6:${days}`;
+  const cacheKey = `analytics:v7:${days}`;
   if (!fresh) {
     const cached = await GIFTS_CACHE.get(cacheKey);
     if (cached) return respond(cached);
@@ -348,7 +349,7 @@ async function propertyTimeZone(id) {
  * the day-by-day chart both read from it.
  */
 async function dailySeries(id, fresh) {
-  const key = "analytics:v3:daily";
+  const key = "analytics:v4:daily";
   if (!fresh) {
     const cached = await GIFTS_CACHE.get(key, "json");
     if (cached) return cached;
@@ -360,8 +361,10 @@ async function dailySeries(id, fresh) {
     visits: { visits: true, dateRanges, dimensions: [{ name: "date" }], metrics: [{ name: "activeUsers" }] },
     events: { dateRanges, dimensions: [{ name: "date" }, { name: "eventName" }], metrics: [{ name: "eventCount" }, { name: "totalUsers" }],
       dimensionFilter: inList("eventName", DAILY_EVENTS) },
-    results: { dateRanges, dimensions: [{ name: "date" }], metrics: [{ name: "screenPageViews" }],
+    results: { dateRanges, dimensions: [{ name: "date" }], metrics: [{ name: "screenPageViews" }, { name: "activeUsers" }],
       dimensionFilter: begins("pagePath", "/results") },
+    clickPages: { dateRanges, dimensions: [{ name: "date" }, { name: "pagePath" }], metrics: [{ name: "eventCount" }],
+      dimensionFilter: eq("eventName", "gift_buy_click"), limit: 20000 },
   });
   const days = {};
   const day = (d) => (days[d] = days[d] || {
@@ -376,7 +379,13 @@ async function dailySeries(id, fresh) {
     if (v.eventName === "gift_open") d.opens = v.eventCount;
     if (v.eventName === "gift_buy_click") d.storeClicks = v.eventCount;
   }
-  const series = { start, today, botsFiltered, rows: fillDays(Object.values(days), start, today) };
+  // Per day: people who saw results, and store clicks made there or anywhere else.
+  const shop = {};
+  const shopDay = (d) => (shop[d] = shop[d] || { date: d, people: 0, resultsClicks: 0, otherClicks: 0 });
+  shopDay(start); // so a quiet first day still marks where the series begins
+  for (const v of rows(r.results)) shopDay(v.date).people = v.activeUsers;
+  for (const v of rows(r.clickPages)) shopDay(v.date)[placeOf(v.pagePath) === "results" ? "resultsClicks" : "otherClicks"] += v.eventCount;
+  const series = { start, today, botsFiltered, rows: fillDays(Object.values(days), start, today), shop: Object.values(shop) };
   await GIFTS_CACHE.put(key, JSON.stringify(series), { expirationTtl: REPORT_TTL_S });
   return series;
 }
@@ -409,11 +418,21 @@ async function buildReport(days, fresh) {
     deviceClicks: { dateRanges: current, dimensions: [{ name: "deviceCategory" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks },
     newVsReturning: { visits: true, dateRanges: current, dimensions: [{ name: "newVsReturning" }], metrics: [{ name: "activeUsers" }] },
   };
+  // For the overview: visits by channel and by the page they began on, with the
+  // store clicks made in them, and the pages store clicks happen on. They run on
+  // their own, so if GA refuses one the rest of the tab still loads.
+  const forOverview = {
+    channels: { visits: true, dateRanges: current, dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }] },
+    channelClicks: { dateRanges: current, dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks },
+    landings: { visits: true, dateRanges: current, dimensions: [{ name: "landingPage" }], metrics: [{ name: "sessions" }], limit: 5000 },
+    landingClicks: { dateRanges: current, dimensions: [{ name: "landingPage" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks, limit: 5000 },
+    clickPages: { dateRanges: both, dimensions: [{ name: "pagePath" }], metrics: [{ name: "eventCount" }], dimensionFilter: buyClicks, limit: 5000 },
+  };
   const byEvent = (param, eventName, extra = {}) => ({
     dateRanges: current, dimensions: [{ name: `customEvent:${param}` }], metrics: [{ name: "eventCount" }],
     dimensionFilter: eq("eventName", eventName), orderBys: [{ metric: { metricName: "eventCount" }, desc: true }], ...extra,
   });
-  if (has("destination")) named.destinations = byEvent("destination", "gift_buy_click");
+  if (has("destination")) named.destinations = byEvent("destination", "gift_buy_click", { dateRanges: both });
   if (has("gift_name")) {
     named.gifts = { dateRanges: current, dimensions: [{ name: "eventName" }, { name: "customEvent:gift_name" }], metrics: [{ name: "eventCount" }],
       dimensionFilter: inList("eventName", ["gift_open", "gift_buy_click", "gift_link_copy", "gift_impression"]),
@@ -452,8 +471,17 @@ async function buildReport(days, fresh) {
   if (has("results_band")) named.resultsBands = byEvent("results_band", "results_view");
 
   // The daily series waits its turn, so at most two batches and the funnel are with GA at once.
-  const [{ reports: r, botsFiltered }, funnel, giftNames] = await Promise.all([runReports(id, named), funnelReport(id, [range]), liveGiftNames()]);
+  const [{ reports: r, botsFiltered }, funnel, catalog] = await Promise.all([runReports(id, named), funnelReport(id, [range]), liveCatalog()]);
+  const giftNames = Object.fromEntries(catalog.map((g) => [g.id, g.name]));
   const series = await dailySeries(id, fresh);
+  let extra = null;
+  let overviewError;
+  try {
+    extra = await runReports(id, forOverview);
+  } catch (err) {
+    overviewError = String(err.message || err);
+  }
+  const o = extra ? extra.reports : {};
 
   const t = byRange(rows(r.totals));
   const e = byRange(rows(r.events));
@@ -500,10 +528,36 @@ async function buildReport(days, fresh) {
   const methods = countsBy(r.shareMethods, "method");
   const openTypes = countsBy(r.shareOpens, "share_type");
 
+  const destinations = r.destinations ? byRange(rows(r.destinations)) : null;
+  const amazonClicks = (list) => list.filter((x) => x["customEvent:destination"] === "amazon").reduce((a, x) => a + x.eventCount, 0);
+  const landingClicks = clicksBy(o.landingClicks, "landingPage");
+  const landingVisits = Object.fromEntries(rows(o.landings).map((x) => [x.landingPage, x.sessions]));
+  const landings = [...new Set([...Object.keys(landingVisits), ...Object.keys(landingClicks)])]
+    .filter((page) => page.startsWith("/"))
+    .map((page) => ({ page, visits: landingVisits[page] || 0, clicks: landingClicks[page] || 0 }));
+  const channelClicks = clicksBy(o.channelClicks, "sessionDefaultChannelGroup");
+  const places = byRange(rows(o.clickPages));
+  const asPages = (list) => list.map((x) => ({ page: x.pagePath, count: x.eventCount }));
+  const overview = extra && {
+    people: { current: now.results.users, previous: before.results.users },
+    places: { current: clickPlaces(asPages(places.current)), previous: clickPlaces(asPages(places.previous)) },
+    amazon: destinations && { current: amazonClicks(destinations.current), previous: amazonClicks(destinations.previous) },
+    weeks: shopWeeks(series.shop, series.today),
+    channels: rows(o.channels)
+      .map((c) => ({ channel: c.sessionDefaultChannelGroup, visits: c.sessions, clicks: channelClicks[c.sessionDefaultChannelGroup] || 0 }))
+      .sort((a, b) => b.visits - a.visits),
+    landings: landingGroups(landings, giftNames),
+    posts: postRows(landings, Object.fromEntries(POSTS.map((p) => [p.slug, p.title]))),
+    clicked: gifts && clickedGifts(gifts, catalog).slice(0, 60),
+    relatedOpens: now.events.gift_related_open ? now.events.gift_related_open.eventCount : 0,
+    requests: now.events.request_more ? now.events.request_more.totalUsers : 0,
+  };
+
   const trendFrom = addDays(series.today, -(days - 1));
   return {
     days, generatedAt: new Date().toISOString(), today: series.today, missingDims,
-    botsFiltered: botsFiltered && series.botsFiltered !== false,
+    botsFiltered: botsFiltered && series.botsFiltered !== false && (!extra || extra.botsFiltered),
+    overview, overviewError,
     totals: now.totals, events: now.events, results: now.results,
     kpis: { current: kpis(now), previous: kpis(before) },
     takeaways: takeaways({ days, current: now, previous: before, funnel: funnelOut, sources, shareRecipients }),
@@ -514,7 +568,7 @@ async function buildReport(days, fresh) {
     sources, devices,
     savedList: { visits: rows(r.emailVisits)[0]?.sessions ?? 0, storeClicks: sourceClicks[EMAIL_SOURCE] || 0 },
     newVsReturning: rows(r.newVsReturning),
-    destinations: r.destinations ? rows(r.destinations) : null,
+    destinations: destinations && destinations.current,
     gifts: gifts && gifts.filter((g) => g.opens || g.clicks).slice(0, 40),
     lowClickGifts: gifts && lowClickGifts(gifts),
     openedGifts: gifts && { fromCards: taps != null, gifts: mostOpenedGifts(gifts, taps, pageViews) },
@@ -539,17 +593,26 @@ async function buildReport(days, fresh) {
   };
 }
 
-/** Live gift names by row id, from the catalog the cron keeps in KV (empty if it can't be read). */
-async function liveGiftNames() {
+const AMAZON_LINK = /^https?:\/\/([a-z0-9-]+\.)*(amazon\.[a-z.]+|amzn\.to|a\.co)\//i;
+
+/** Live gifts (row id, name, and whether they have an Amazon link), from the catalog the cron keeps in KV. Empty if it can't be read. */
+async function liveCatalog() {
   try {
     const cached = await GIFTS_CACHE.get(GIFTS_KEY, "json");
-    return Object.fromEntries(((cached && cached.rows) || []).map((g) => [g.row_id, String(g.Gift || "")]));
+    return ((cached && cached.rows) || []).map((g) => ({
+      id: g.row_id, name: String(g.Gift || ""), hasAmazon: AMAZON_LINK.test(g.AmazonAltLink || "") || AMAZON_LINK.test(g.Link || ""),
+    }));
   } catch {
-    return {};
+    return [];
   }
 }
 
-/** Closed funnel by user: each step counts people who also did every earlier step. */
+/**
+ * Closed funnel by user: each step counts people who also did every earlier
+ * step. Opening a gift isn't a step, because the cards on results have their
+ * own Buy button. GA's funnel can't filter on a page's path, so seeing results
+ * is the results_view event.
+ */
 async function funnelReport(id, dateRanges) {
   const step = (name, expr) => ({ name, filterExpression: expr });
   const ev = (eventName) => ({ funnelEventFilter: { eventName } });
@@ -557,11 +620,7 @@ async function funnelReport(id, dateRanges) {
     step("Visited", { funnelFieldFilter: { fieldName: "eventName", stringFilter: { value: "page_view" } } }),
     step("Started the quiz", { orGroup: { expressions: [ev("quiz_start"), ev("quiz_step_view")] } }),
     step("Finished the quiz", ev("quiz_complete")),
-    step("Saw results", { andGroup: { expressions: [
-      { funnelFieldFilter: { fieldName: "eventName", stringFilter: { value: "page_view" } } },
-      { funnelFieldFilter: { fieldName: "pagePath", stringFilter: { matchType: "BEGINS_WITH", value: "/results" } } },
-    ] } }),
-    step("Opened a gift", ev("gift_open")),
+    step("Saw results", ev("results_view")),
     step("Clicked to a store", ev("gift_buy_click")),
   ];
   try {
