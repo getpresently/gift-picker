@@ -213,7 +213,7 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "Does your teen sleep through every alarm? Nintendo's [Alarmo](gift:r846) wakes them up with music and sound effects from games like Super Mario Odyssey and Zelda: Breath of the Wild. If most of their games are on their phone, the [Backbone One](gift:r463) clamps around it and turns it into a handheld console. For computer games, 8BitDo's [Ultimate 2C](gift:r394) is a wired controller that comes in mint, peach, or green and costs about $20.",
+        text: "Does your teen sleep through every alarm? Nintendo's [Alarmo](gift:r846) wakes them up with music and sound effects from games like Super Mario Odyssey and Zelda: Breath of the Wild. If most of their games are on their phone, the [Backbone One](gift:r463) turns a phone with a USB-C port into a handheld console. For computer games, 8BitDo's [Ultimate 2C](gift:r394) is a wired controller that comes in mint, peach, or green and costs about $20.",
       },
       { kind: "gifts", ids: ["r846", "r463", "r394"] },
 
