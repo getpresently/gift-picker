@@ -12,7 +12,7 @@ import {
 } from "./analyticsUi";
 import { AnalyticsOverview } from "./AnalyticsOverview";
 import {
-  addDays, beforeAfter, change, clickedGifts, fmt, fmtKpi, fmtRate, fmtShare, giftStats, kpis, landingGroups, lowClickGifts, mostCopiedGifts, mostOpenedGifts, NA,
+  addDays, beforeAfter, brandClicks, change, clickedGifts, fmt, fmtKpi, fmtRate, fmtShare, giftStats, kpis, landingGroups, lowClickGifts, mostCopiedGifts, mostOpenedGifts, NA,
   per100, postRows, rarelyTappedGifts, shareBreakdown, shareTotals, shopWeeks, takeaways,
   type ChangeImpact, type CopiedGift, type DailyRow, type Funnel, type GiftStat, type KpiKey, type Kpis, type OpenedGift, type Overview,
   type PeriodData, type SeenGift, type ShareBreakdown, type ShareTotals, type SourceRow, type WindowStats,
@@ -843,6 +843,15 @@ function mockReport(days: number, variant: string | null): Report {
       { id: "r620", name: "Claude Pro Gift Subscription", hasAmazon: false }, { id: "r846", name: "Sound Clock: Alarmo", hasAmazon: true },
       { id: "r878", name: "Bandcamp Gift Card", hasAmazon: false },
     ]),
+    brandClicks: missing ? null : brandClicks([
+      ["Claude Pro Gift Subscription", 110], ["Personalized Celebrity Video Message", 6], ["Personalized Record Cutting Board", 5], ["Dashing Dog", 4],
+      ["iFLY Indoor Skydiving or Gift Card", 3], ["Bandcamp Gift Card", 8], ["Stud Decanter", 4], ["Java G25 Coffee Grinder", 2], ["Retired gift", 5],
+    ].map(([name, c]) => ({ name: String(name), destination: "brand", clicks: n(Number(c)) })), [
+      ["r620", "Claude Pro Gift Subscription", "claude.ai"], ["r1233", "Personalized Celebrity Video Message", "cameo.com"],
+      ["r701", "Personalized Record Cutting Board", "uncommongoods.com"], ["r1", "Dashing Dog", "crateandbarrel.com"],
+      ["r1051", "iFLY Indoor Skydiving or Gift Card", "iflyworld.com"], ["r878", "Bandcamp Gift Card", "bandcamp.com"],
+      ["r286", "Stud Decanter", "cb2.com"], ["r2", "Java G25 Coffee Grinder", "vsslgear.com"],
+    ].map(([id, name, host]) => ({ id, name, host }))),
     relatedOpens: n(6), requests: current.events.request_more?.totalUsers ?? 0,
   };
   return {

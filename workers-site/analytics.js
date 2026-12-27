@@ -21,7 +21,7 @@ import { APPS_SCRIPT_URL, GIFT_PATH, GIFTS_KEY } from "./config.js";
 import { CHANGES } from "../src/data/changes.ts";
 import { POSTS } from "../src/data/posts.ts";
 import {
-  addDays, beforeAfter, clickedGifts, clickPlaces, fallbackFunnel, fillDays, giftStats, kpis, landingGroups, lowClickGifts, mostCopiedGifts,
+  addDays, beforeAfter, brandClicks, clickedGifts, clickPlaces, fallbackFunnel, fillDays, giftStats, kpis, landingGroups, lowClickGifts, mostCopiedGifts,
   mostOpenedGifts, placeOf, postRows, rarelyTappedGifts, shareBreakdown, shareTotals, shopWeeks, takeaways, todayIn,
 } from "../src/data/insights.ts";
 
@@ -77,7 +77,7 @@ export async function serveAnalytics(request, url) {
 
   const days = ALLOWED_DAYS.includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 30;
   const fresh = url.searchParams.get("fresh") === "1";
-  const cacheKey = `analytics:v7:${days}`;
+  const cacheKey = `analytics:v8:${days}`;
   if (!fresh) {
     const cached = await GIFTS_CACHE.get(cacheKey);
     if (cached) return respond(cached);
@@ -432,6 +432,10 @@ async function buildReport(days, fresh) {
     named.gifts = { dateRanges: current, dimensions: [{ name: "eventName" }, { name: "customEvent:gift_name" }], metrics: [{ name: "eventCount" }],
       dimensionFilter: inList("eventName", ["gift_open", "gift_buy_click", "gift_link_copy", "gift_impression"]),
       orderBys: [{ metric: { metricName: "eventCount" }, desc: true }], limit: 5000 };
+    if (has("destination")) {
+      named.brandClicks = { dateRanges: current, dimensions: [{ name: "customEvent:gift_name" }, { name: "customEvent:destination" }], metrics: [{ name: "eventCount" }],
+        dimensionFilter: { andGroup: { expressions: [buyClicks, eq("customEvent:destination", "brand")] } }, limit: 5000 };
+    }
     if (has("source")) {
       named.giftTaps = { dateRanges: current, dimensions: [{ name: "customEvent:gift_name" }], metrics: [{ name: "eventCount" }],
         dimensionFilter: { andGroup: { expressions: [eq("eventName", "gift_open"), inList("customEvent:source", CARD_SOURCES)] } }, limit: 5000 };
@@ -545,6 +549,9 @@ async function buildReport(days, fresh) {
     landings: landingGroups(landings, giftNames),
     posts: postRows(landings, Object.fromEntries(POSTS.map((p) => [p.slug, p.title]))),
     clicked: gifts && clickedGifts(gifts, catalog).slice(0, 60),
+    brandClicks: r.brandClicks ? brandClicks(rows(r.brandClicks).map((x) => ({
+      name: x["customEvent:gift_name"], destination: x["customEvent:destination"], clicks: x.eventCount,
+    })), catalog) : null,
     relatedOpens: now.events.gift_related_open ? now.events.gift_related_open.eventCount : 0,
     requests: now.events.request_more ? now.events.request_more.totalUsers : 0,
   };
@@ -592,11 +599,19 @@ async function buildReport(days, fresh) {
 const AMAZON_LINK = /^https?:\/\/([a-z0-9-]+\.)*(amazon\.[a-z.]+|amzn\.to|a\.co)\//i;
 
 /** Live gifts (row id, name, and whether they have an Amazon link), from the catalog the cron keeps in KV. Empty if it can't be read. */
+const storeHost = (link) => {
+  try {
+    return new URL(String(link || "")).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+
 async function liveCatalog() {
   try {
     const cached = await GIFTS_CACHE.get(GIFTS_KEY, "json");
     return ((cached && cached.rows) || []).map((g) => ({
-      id: g.row_id, name: String(g.Gift || ""), hasAmazon: AMAZON_LINK.test(g.AmazonAltLink || "") || AMAZON_LINK.test(g.Link || ""),
+      id: g.row_id, name: String(g.Gift || ""), host: storeHost(g.Link), hasAmazon: AMAZON_LINK.test(g.AmazonAltLink || "") || AMAZON_LINK.test(g.Link || ""),
     }));
   } catch {
     return [];

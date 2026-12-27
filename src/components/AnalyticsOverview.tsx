@@ -4,6 +4,7 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import {
   change, fmt, fmtRate, fmtShare, headline, nextSteps, per100, placeTotal, type ClickedGift, type Overview, type Week,
 } from "../data/insights";
+import { partnerGroups } from "../data/partners";
 import { Card, changeText, CORAL, dayLabel, Empty, GRID, INK, INK_2, INK_3, needsDim, SANS, Stat, Tip } from "./analyticsUi";
 
 /**
@@ -170,6 +171,37 @@ export function AnalyticsOverview({ o, days }: { o: Overview; days: number }) {
           ) : <Empty text="No visits began on a post in this period." />}
         </Card>
       </div>
+
+      <Card title="Clicks to brands' own stores" sub="Grouped by partner program, so you can see what each one could pay for. Amazon clicks aren't counted here.">
+        {!o.brandClicks ? <Empty text={needsDim("gift_name and destination")} /> : o.brandClicks.stores.length ? (
+          <>
+            {partnerGroups(o.brandClicks).map((g, i) => (
+              <section key={g.key} style={{ marginTop: i ? 24 : 0 }}>
+                <h3 style={{ fontFamily: SANS, fontWeight: 600, fontSize: 15, color: INK, margin: "0 0 4px" }}>
+                  {g.title}: {fmt(g.clicks)} {g.clicks === 1 ? "click" : "clicks"}
+                </h3>
+                <Table head={["Store", "Store clicks"]} rows={g.rows.map((r) => ({
+                  key: r.key,
+                  cells: [
+                    <>
+                      {r.name}{r.note && <span style={{ color: INK_2 }}> · {r.note}</span>}
+                      <span style={{ display: "block", fontSize: 12.5, color: INK_2 }}>
+                        {r.gifts.map((x, j) => <span key={x.id}>{j > 0 && ", "}<a href={`/gift/${x.id}`} target="_blank" rel="noopener" style={{ ...linkStyle, color: INK_2 }}>{x.name}</a></span>)}
+                      </span>
+                    </>,
+                    fmt(r.clicks),
+                  ],
+                }))} />
+              </section>
+            ))}
+            {o.brandClicks.unknown > 0 && (
+              <div style={{ fontFamily: SANS, fontSize: 12.5, color: INK_2, marginTop: 14 }}>
+                Another {fmt(o.brandClicks.unknown)} came from gifts that have since left the site, been renamed, or weren't recorded.
+              </div>
+            )}
+          </>
+        ) : <Empty text="No clicks to brands' own stores in this period." />}
+      </Card>
     </>
   );
 }

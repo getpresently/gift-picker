@@ -23,6 +23,9 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "insights-")), "insights.mjs");
 await build({ entryPoints: [path.join(root, "src/data/insights.ts")], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error" });
 const I = await import(out);
+const partnersOut = path.join(path.dirname(out), "partners.mjs");
+await build({ entryPoints: [path.join(root, "src/data/partners.ts")], bundle: true, format: "esm", platform: "node", outfile: partnersOut, logLevel: "error" });
+const P = await import(partnersOut);
 
 let failed = 0;
 const check = (name, fn) => {
@@ -451,9 +454,38 @@ check("clickedGifts: most clicked first, with whether each could earn", () => {
   assert.deepEqual(CLICKED.map((g) => [g.name, g.id, g.clicks, g.hasAmazon]), [["Big Gift", "r1", 30, false], ["Both", "r2", 6, true], ["Brand Only", "r4", 3, false], ["Retired", null, 1, null]]);
 });
 
+const BRAND = I.brandClicks([
+  { name: "Video", destination: "brand", clicks: 3 }, { name: "Plush", destination: "brand", clicks: 2 }, { name: "Plush", destination: "amazon", clicks: 9 },
+  { name: "Bowl", destination: "brand", clicks: 1 }, { name: "Skydiving", destination: "brand", clicks: 2 }, { name: "Claude", destination: "brand", clicks: 30 },
+  { name: "Gone", destination: "brand", clicks: 4 }, { name: "Grinder", destination: "brand", clicks: 1 }, { name: "Quilt", destination: "brand", clicks: 1 },
+], [
+  { id: "r1", name: "Video", host: "cameo.com" }, { id: "r2", name: "Plush", host: "crateandbarrel.com" }, { id: "r3", name: "Bowl", host: "crateandbarrel.com" },
+  { id: "r4", name: "Skydiving", host: "iflyworld.com" }, { id: "r5", name: "Claude", host: "claude.ai" }, { id: "r6", name: "Grinder", host: "vsslgear.com" },
+  { id: "r7", name: "Quilt", host: "potterybarnkids.com" },
+]);
+
+check("brandClicks: by the store a gift links to, without Amazon, and nothing lost", () => {
+  assert.deepEqual(BRAND.stores.slice(0, 2).map((s) => [s.host, s.clicks]), [["claude.ai", 30], ["cameo.com", 3]]);
+  const crate = BRAND.stores.find((s) => s.host === "crateandbarrel.com");
+  assert.deepEqual([crate.clicks, crate.gifts.map((g) => g.name)], [3, ["Plush", "Bowl"]]);
+  assert.equal(BRAND.unknown, 4);
+  assert.equal(BRAND.stores.reduce((a, s) => a + s.clicks, BRAND.unknown), 44);
+});
+
+check("partnerGroups: Impact stores together with another way in, then the rest", () => {
+  const g = P.partnerGroups(BRAND);
+  assert.deepEqual(g.map((x) => [x.key, x.clicks]), [["impact", 7], ["other", 2], ["none", 30], ["unchecked", 1]]);
+  assert.deepEqual(g[0].rows.map((r) => r.name), ["Cameo", "Crate & Barrel", "Pottery Barn"]);
+  assert.equal(g[0].rows[1].note, "Try Sovrn or Skimlinks");
+  assert.equal(g[3].rows[0].name, "vsslgear.com");
+  assert.equal(P.partnerStore("us.jellycat.com").name, "Jellycat");
+  assert.equal(P.partnerStore("notcameo.com"), undefined);
+  assert.equal(new Set(P.PARTNER_STORES.flatMap((s) => s.hosts)).size, P.PARTNER_STORES.flatMap((s) => s.hosts).length, "no store twice");
+});
+
 const overview = (o = {}) => ({
   people: { current: 200, previous: 100 }, places: { current: { results: 10, giftPages: 38, posts: 2, other: 0 }, previous: { results: 20, giftPages: 5, posts: 0, other: 0 } },
-  amazon: { current: 4, previous: 9 }, weeks: [], channels: [], landings: [], posts: I.postRows(LANDINGS, TITLES), clicked: CLICKED, relatedOpens: 1, requests: 6, ...o,
+  amazon: { current: 4, previous: 9 }, weeks: [], channels: [], landings: [], posts: I.postRows(LANDINGS, TITLES), clicked: CLICKED, brandClicks: null, relatedOpens: 1, requests: 6, ...o,
 });
 
 check("nextSteps: each rule speaks up with its numbers, in order", () => {

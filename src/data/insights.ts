@@ -628,6 +628,42 @@ export function clickedGifts(gifts: { name: string; clicks: number }[], catalog:
     .sort((x, y) => y.clicks - x.clicks || x.name.localeCompare(y.name));
 }
 
+/** One store people clicked through to from gifts that aren't sold on Amazon, or whose brand link they chose over Amazon. */
+export type StoreClicks = { host: string; clicks: number; gifts: { id: string; name: string; clicks: number }[] };
+export type BrandClicks = {
+  /** Most clicked first. */
+  stores: StoreClicks[];
+  /** Clicks to a brand's store from gifts that have since left the site, so the store isn't known. */
+  unknown: number;
+};
+
+/**
+ * Clicks to brands' own stores, by store. Amazon clicks are left out, since a
+ * brand's partner program only pays for visits to its own store. Gifts are
+ * grouped by the store they link to, not their brand: a Jellycat plush sold by
+ * Crate & Barrel counts for Crate & Barrel.
+ */
+export function brandClicks(
+  clicks: { name: string; destination: string; clicks: number }[],
+  catalog: { id: string; name: string; host: string }[],
+): BrandClicks {
+  const byName = new Map(catalog.map((g) => [g.name, g]));
+  const stores = new Map<string, StoreClicks>();
+  let unknown = 0;
+  for (const c of clicks) {
+    if (c.destination !== "brand" || c.clicks <= 0) continue;
+    const g = byName.get(c.name);
+    if (!g || !g.host) { unknown += c.clicks; continue; }
+    const s = stores.get(g.host) ?? { host: g.host, clicks: 0, gifts: [] };
+    s.clicks += c.clicks;
+    s.gifts.push({ id: g.id, name: g.name, clicks: c.clicks });
+    stores.set(g.host, s);
+  }
+  const list = [...stores.values()].sort((a, b) => b.clicks - a.clicks || a.host.localeCompare(b.host));
+  for (const s of list) s.gifts.sort((a, b) => b.clicks - a.clicks || a.name.localeCompare(b.name));
+  return { stores: list, unknown };
+}
+
 export type ChannelRow = { channel: string; visits: number; clicks: number };
 
 export type Overview = {
@@ -641,6 +677,8 @@ export type Overview = {
   landings: LandingGroup[];
   posts: PostRow[];
   clicked: ClickedGift[] | null;
+  /** Clicks to brands' own stores, for the partner programs card. Null until GA reports both details. */
+  brandClicks: BrandClicks | null;
   /** Taps on "More gifts like this" on gift pages. */
   relatedOpens: number;
   /** People who asked for more ideas on results. */

@@ -98,7 +98,7 @@ export function MatchStepVisual() {
       <div style={label}>Top picks for Maya</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
         <MatchThumb id="r530" score={98} />
-        <MatchThumb id="r462" score={95} />
+        <MatchThumb id="r507" score={95} />
         <MatchThumb id="r702" score={92} />
       </div>
     </div>
