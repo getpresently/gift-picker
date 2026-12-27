@@ -176,7 +176,7 @@ const ALL_POSTS: Post[] = [
     description:
       "Cool gifts for teens, sorted by what they love: music, photos, gaming, sports, beauty, art, books, and snacks, with plenty of ideas under $50.",
     related: ["holiday-gifts-for-kids-by-age", "gifts-for-your-brother-or-sister", "last-minute-gifts-by-email"],
-    published: "2026-12-22",
+    published: "2026-12-27",
     hero: { src: "/blog/hero/cool-gifts-for-teens", alt: "Five friends sitting in a circle at a skate park with their skateboards and backpacks, two of them posing for a selfie on a small camera" },
     intro: [
       "Teenagers know exactly what they like, and they'll be honest about what they don't! The good news is that you don't have to keep up with every trend to get this right. Start with what they do on a free afternoon, and you're most of the way there.",
