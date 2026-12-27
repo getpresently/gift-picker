@@ -209,7 +209,7 @@ const ALL_POSTS: Post[] = [
       { kind: "h2", text: "Gifts for teen gamers" },
       {
         kind: "p",
-        text: "Find out what they play on first, since a controller or a gift card has to match.",
+        text: "Find out what they play on first, so the controller you pick works with it.",
       },
       {
         kind: "p",
