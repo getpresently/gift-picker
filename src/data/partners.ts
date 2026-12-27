@@ -25,7 +25,7 @@ export const PARTNER_STORES: PartnerStore[] = [
   { name: "Crate & Barrel", hosts: ["crateandbarrel.com"], impact: true, ways: ["Sovrn", "Skimlinks"] },
   { name: "Target", hosts: ["target.com"], impact: true, ways: ["Sovrn", "Skimlinks"] },
   { name: "Walmart", hosts: ["walmart.com"], impact: true, ways: ["Sovrn", "Skimlinks"] },
-  { name: "Fever", hosts: ["feverup.com"], impact: true, ways: [] },
+  { name: "Fever", hosts: ["feverup.com"], impact: true, ways: ["FlexOffers", "Tradedoubler"], unsure: true },
   { name: "Music & Arts", hosts: ["musicarts.com"], impact: true, ways: ["FlexOffers"], unsure: true },
   { name: "Barnes & Noble", hosts: ["barnesandnoble.com"], impact: true, ways: ["FlexOffers"] },
   { name: "Williams Sonoma", hosts: ["williams-sonoma.com"], impact: true, ways: [], unsure: true },
