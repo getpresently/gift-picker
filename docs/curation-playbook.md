@@ -444,6 +444,7 @@ Two of these rules (Just Because and New Baby) never fired before 10/3 because o
 
 - If more than 5 gifts score 60 or higher, only those show. Otherwise every gift at 55 or higher shows. Nothing under 55 ever shows. Results load 8 at a time. Sympathy and Wedding are the exceptions: each shows only gifts hand-tagged for it (Wedding since 11/23/26), so every tagged gift that passes the hard filters shows, best first, and interests only set the order. The budget slider starts at $75 to $250 for Wedding and $50 to $200 for Anniversary (The Knot's 2024 guest study puts the average wedding gift at $150); every other occasion starts at $20 to $120.
 - Spacing: among gifts with the same score only, no two of a kind (or near-duplicates) and no same brand back to back, so the match % never rises as you scroll (10/3).
+- One-occasion gifts (Dalia, 12/22): a gift whose only occasion tag is Sympathy, Get Well, New Baby, Holiday, Farewell, or Bar/Bat Mitzvah shows only for that occasion. Tag a get well box `Get Well` and nothing else; shoppers reach it by typing get well, surgery, recovery, and similar under Other. Typed grief (died, passed away, condolences, loss of a parent) is checked first and always means Sympathy.
 - Ties break on: (1) weighted interest hits, (2) Best Sellers first, (3) price closest to the budget. Closeness is price ÷ budget at or under budget; a range uses its top up to the budget; open prices and "Your choice" count as 1; over budget it is budget ÷ price.
 
 ### A worked example

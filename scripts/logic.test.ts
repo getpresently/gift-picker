@@ -391,6 +391,37 @@ test("Amazon only keeps gifts with an Amazon link (theirs or the alt listing) an
   assert.deepEqual(ids(rankGifts([onAmazon, altOnAmazon, brandOnly], amz)).sort(), ["1", "2"]);
 });
 
+/* ---------------------- one-occasion gifts ------------------------ */
+
+test("a gift made for one occasion shows only for that occasion", () => {
+  const base = { recipient: "friend", age: "adult", interests: ["cooking"], vibe: ["fun"], budget: 100 } as Answers;
+  const cases: [string, string][] = [["Get Well", "getwell"], ["New Baby", "baby"], ["Holiday", "holi"], ["Sympathy", "sympathy"]];
+  for (const [tag, code] of cases) {
+    const g = gift(tag, { occasions: [tag] });
+    for (const occasion of ["thank", "bday", "jb", "other", undefined]) assert.equal(scoreGift(g, { ...base, occasion } as Answers), -1, `${tag} for ${occasion}`);
+    assert.ok(scoreGift(g, { ...base, occasion: code } as Answers) >= 0, tag);
+  }
+  assert.ok(scoreGift(gift("b", { occasions: ["Birthday"] }), { ...base, occasion: "holi" }) >= 0, "a lone Birthday tag still suits any general occasion");
+  assert.ok(scoreGift(gift("t", { occasions: ["New Baby", "Birthday"] }), { ...base, occasion: "thank" }) >= 0);
+});
+
+test("typed grief always means Sympathy, even with a hospital or an illness in it", () => {
+  for (const t of ["passed away in the hospital", "her mom died after surgery", "lost his wife, she was sick", "dog died, was sick", "condolences", "loss of a parent", "miscarriage", "first Christmas since her dad passed away"]) {
+    assert.equal(typedOccasionCode(t), "sympathy", t);
+  }
+  assert.equal(typedOccasionCode("lost his job"), "farewell");
+  assert.equal(typedOccasionCode("Memorial Day"), null);
+  for (const t of ["weight loss of 50 pounds", "loss of 20 lbs", "death by chocolate party"]) assert.notEqual(typedOccasionCode(t), "sympathy", t);
+  assert.equal(typedOccasionCode("Day of the Dead"), null);
+  for (const t of ["one year in recovery", "sober birthday", "sick of work"]) assert.notEqual(typedOccasionCode(t), "getwell", t);
+});
+
+test("typing get well, surgery, or recovery brings up get well gifts", () => {
+  for (const t of ["Get well soon", "surgery", "recovering from a broken leg", "in the hospital", "feel better", "broke her leg", "in recovery from surgery"]) assert.equal(typedOccasionCode(t), "getwell", t);
+  const a = scoringAnswers({ recipient: "friend", age: "adult", interests: ["gaming"], vibe: ["fun"], budget: 100, occasion: "other", occasionOther: "Get well soon" });
+  assert.equal(scoreGift(gift("box", { occasions: ["Get Well"] }), a) - scoreGift(gift("plain", { occasions: ["Thank You"] }), a), 20);
+});
+
 /* ------------------------- typed occasions ------------------------ */
 
 test("typed bar or bat mitzvah and farewell occasions map to their hidden occasions", () => {

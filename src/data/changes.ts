@@ -62,4 +62,5 @@ export const CHANGES: SiteChange[] = [
   { date: "2026-12-20", title: "Amazon only moved to the top of the Edit answers sheet" },
   { date: "2026-12-22", title: "Results rank a gift by its main interests first, and weaker matches show only when fewer than 10 strong ones are left" },
   { date: "2026-12-27", title: "Gift pages and results hold still while they load, instead of jumping when the gifts arrive" },
+  { date: "2026-12-27", title: "Gifts made for one occasion, like a get well box, show only for that occasion" },
 ];

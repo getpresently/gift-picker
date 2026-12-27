@@ -173,7 +173,15 @@ export const OCCASION_LABELS: Record<string, string> = {
   // Hidden occasions (no quiz tile; see HIDDEN_OCCASIONS).
   mitzvah: "Bar/Bat Mitzvah",
   farewell: "Farewell",
+  getwell: "Get Well",
 };
+
+/**
+ * Occasions that make a gift wrong for any other one. A gift whose only
+ * occasion tag is one of these (a grief book, a diaper subscription, an advent
+ * calendar, a get well box) shows only for that occasion.
+ */
+const ONE_OCCASION_TAGS = ["Sympathy", "Get Well", "New Baby", "Holiday", "Farewell", "Bar/Bat Mitzvah"];
 
 /* ------------------------------------------------------------------ *
  * Budget tiers, used only for scoring (gift catalog stores numeric Price now).
@@ -420,6 +428,7 @@ const BROAD_OCCASIONS = ["Birthday", "Holiday", "Just Because"];
 const HIDDEN_OCCASIONS: Record<string, { bonus: number; fallback: string }> = {
   mitzvah: { bonus: 20, fallback: "bday" },
   farewell: { bonus: 20, fallback: "thank" },
+  getwell: { bonus: 20, fallback: "jb" },
 };
 
 function scoreOccasionAdjustment(gift: Gift, answers: Answers, coverage: number): number {
@@ -556,12 +565,18 @@ export function scoreGift(gift: Gift, answers: Answers): number {
     return -1;
   }
 
-  // Hard filter: Sympathy shows only gifts hand-tagged for it, and a gift
-  // tagged for Sympathy alone (a grief book, a memorial chime) never shows
-  // for any other occasion.
-  const forSympathy = tolerantIncludes(gift.occasions, "Sympathy");
-  if (answers.occasion === "sympathy" && !forSympathy) return -1;
-  if (answers.occasion !== "sympathy" && forSympathy && gift.occasions.length === 1) return -1;
+  // Hard filter: Sympathy shows only gifts hand-tagged for it.
+  if (answers.occasion === "sympathy" && !tolerantIncludes(gift.occasions, "Sympathy")) return -1;
+
+  // Hard filter: a gift made for one occasion never shows as a thank you or a
+  // birthday present (Dalia, 12/22/26).
+  if (
+    gift.occasions.length === 1 &&
+    exactCount(ONE_OCCASION_TAGS, gift.occasions) > 0 &&
+    exactCount(gift.occasions, [OCCASION_LABELS[answers.occasion ?? ""] ?? ""]) === 0
+  ) {
+    return -1;
+  }
 
   // Hard filter: Wedding shows only gifts hand-tagged for it, so a guest sees
   // registry-style gifts for the couple, never a snack box or a grocery gift

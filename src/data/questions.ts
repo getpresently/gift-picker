@@ -237,12 +237,17 @@ const HIDE_INTERESTS_FOR_AGE: Record<string, Set<string>> = {
 // shopper's own wording still shows on the results page; only scoring
 // treats it as the built-in occasion. Anything unmatched stays "other".
 const TYPED_OCCASION_ALIASES: { code: string; pattern: RegExp }[] = [
+  // Grief comes first: "her mom died after surgery" must never bring up a get
+  // well box, a holiday, or a farewell gift.
+  { code: "sympathy", pattern: /\b(sympathy|condolences?|died|dying|death(?! by chocolate)|passed (away|on)|passing of|funeral|memorial(?! day)|bereave(d|ment)|grie(f|ving)|mourning|miscarriage|stillb(irth|orn)|in memory|loss of (?!\d|(a |his |her |their |my )?job|(some |the )?(weight|pounds|hair|hearing))|lost (his|her|their|my|a|an|our) (wife|husband|partner|spouse|mom|mother|mum|dad|father|parents?|son|daughter|child|baby|brother|sister|sibling|friend|grand\w+|aunt|uncle|cousin|dog|cat|pet|loved one))\b/i },
   { code: "holi", pattern: /\b(christmas|xmas|x-mas|c?hanukk?ah|kwanzaa|diwali|eid|lunar new year|holidays?|secret santa|weihnachten|navidad|no[eë]l|natale|kerst(mis)?)\b/i },
   // Hidden occasions: no quiz tile, only reached by typing them (see
   // HIDDEN_OCCASIONS in gifts.ts). Farewell comes before New Job so
   // "leaving my job" or "lost his job" never reads as a congratulations.
   { code: "mitzvah", pattern: /\b(bar|bat|bas|b'?nai|bnei)[\s-]*mitzvah?\b|\bmitzvah\b/i },
   { code: "farewell", pattern: /\b(farewell|going[\s-]away|leaving|last day|moving away|good-?bye|parting|laid off|lay-?off|let go|lost (his|her|their|my|a) job|job loss|retir(e|es|ed|ing|ement))\b/i },
+  // Not sobriety ("one year in recovery") and not "sick of work".
+  { code: "getwell", pattern: /^(?!.*\b(sober|sobriety|addiction|in recovery(?! from))\b).*\b(get(ting)? well|feel(ing)? better|recover(y|ing)|post[\s-]?op|surgery|in (the )?hospital|chemo(therapy)?|sick(?! (of|days?)\b)|injury|injured|(broken?|sprained) (his |her |their |my |a )?(leg|arm|ankle|wrist|foot|hip|bone|collarbone))\b/i },
   // Thanks and parent days before anniversary, so "work anniversary" and
   // "job well done" read as appreciation (Dalia, 11/24).
   { code: "appreciate", pattern: /\b(work anniversary|job well done|well done|great job|kudos|boss['’]?s? day|(mother|father|mom|dad|mum)['’]?s?['’]? day)\b/i },
