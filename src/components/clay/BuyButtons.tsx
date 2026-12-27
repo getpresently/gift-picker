@@ -5,7 +5,7 @@ import { affiliateUrl, buyLinks } from "../../data/affiliate";
 import type { Gift } from "../../data/gifts";
 
 /** Logs gift_buy_click. */
-function trackGiftBuy(gift: Gift, destination: "amazon" | "brand", source: string) {
+export function trackGiftBuy(gift: Gift, destination: "amazon" | "brand", source: string) {
   track("gift_buy_click", {
     gift_id: gift.id,
     gift_name: gift.name,

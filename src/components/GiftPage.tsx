@@ -17,9 +17,10 @@ import { FooterBrand } from "./clay/FooterBrand";
 import { SwapShoutout } from "./clay/SwapShoutout";
 import { GiftCard } from "./clay/GiftCard";
 import { TwinRow } from "./clay/TwinRow";
+import { PairRow } from "./clay/PairRow";
 import { BuyButtons } from "./clay/BuyButtons";
 import { SECONDARY_TONES, twinsOf } from "../data/gifts";
-import { relatedGifts } from "../data/related";
+import { pairedGifts, relatedGifts } from "../data/related";
 import { toggleSaved, useSaved } from "../data/saved";
 import { postsFeaturing } from "../data/posts";
 import { buildGiftShareUrl, dropShareRef, hasShareRef } from "../data/share";
@@ -47,7 +48,12 @@ export function GiftPage() {
   const { failed: imgFailed, onError: onImgError, loaded: imgLoaded, onLoad: onImgLoad } = useImageFallback(gift?.image);
 
   const twins = useMemo(() => (gift ? twinsOf(gift, allGifts) : []), [gift, allGifts]);
-  const related = useMemo(() => (gift ? relatedGifts(gift, allGifts) : []), [gift, allGifts]);
+  const pairs = useMemo(() => (gift ? pairedGifts(gift, allGifts) : []), [gift, allGifts]);
+  const related = useMemo(() => {
+    if (!gift) return [];
+    const paired = new Set(pairs.map((p) => p.gift.id));
+    return relatedGifts(gift, allGifts, 4 + pairs.length).filter((g) => !paired.has(g.id)).slice(0, 4);
+  }, [gift, allGifts, pairs]);
   const featuredIn = useMemo(() => (gift ? postsFeaturing(gift.id) : []), [gift]);
   const saved = useSaved();
   const toggleSave = (id: string) => {
@@ -333,6 +339,8 @@ export function GiftPage() {
                   )}
                 </div>
               </div>
+
+              <PairRow pairs={pairs} isMobile={isMobile} style={{ marginTop: isMobile ? 24 : 28 }} />
             </ClaySurface>
           )}
 
@@ -368,6 +376,7 @@ export function GiftPage() {
                     onToggleSave={toggleSave}
                     isMobile={isMobile}
                     href={`/gift/${g.id}`}
+                    buySource="gift_page_related"
                     onOpenDetails={() => {
                       track("gift_related_open", { from: gift.id, to: g.id });
                       navigate(`/gift/${g.id}`);
@@ -415,7 +424,7 @@ export function GiftPage() {
           >
             <FooterBrand />
             <FooterLinks />
-            {gift && buyLinks(gift).amazon && <AffiliateDisclosure />}
+            {gift && (pairs.length > 0 || [gift, ...related].some((g) => buyLinks(g).amazon)) && <AffiliateDisclosure />}
           </footer>
         </div>
       </div>

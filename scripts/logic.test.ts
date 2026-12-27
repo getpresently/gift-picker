@@ -12,7 +12,7 @@ import { QUESTIONS, questionLabel, reconcileAnswers, type Answers } from "../src
 import { budgetAtStart, scoringAnswers, sliderStart, typedOccasionCode } from "../src/data/questions";
 import { buildGiftShareUrl, decodeAnswers, encodeAnswers, hasShareRef } from "../src/data/share";
 import { budgetBand, searchShape } from "../src/data/analytics";
-import { relatedGifts } from "../src/data/related";
+import { pairedGifts, relatedGifts } from "../src/data/related";
 import { findPost, formatPostDate, isPendingGift, parseInline, PENDING_GIFTS, postGiftIds, POSTS, postsFeaturing, postShareImage, postTitleTag, relatedPosts, segmentHref } from "../src/data/posts";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -127,6 +127,34 @@ test("relatedGifts never repeats the gift's twins", () => {
   const all = [gift("a", { twinGroup: "g" }), gift("b", { twinGroup: "g" }), gift("c"), gift("d")];
   assert.ok(!ids(relatedGifts(all[0], all)).includes("b"));
   assert.ok(ids(relatedGifts(all[0], all)).includes("c"));
+});
+
+test("a gift made for one occasion is suggested only next to one made for the same occasion", () => {
+  const grief = (id: string) => gift(id, { occasions: ["Sympathy"] });
+  const all = [gift("sub", { occasions: ["Birthday", "Sympathy"] }), grief("book"), grief("chime"), gift("c")];
+  assert.deepEqual(ids(relatedGifts(all[0], all)), ["c"]);
+  assert.ok(ids(relatedGifts(all[1], all)).includes("chime"));
+});
+
+test("a page that can't earn puts gifts sold on Amazon first when the match is equal", () => {
+  const amazonLink = "https://www.amazon.com/dp/B000000001";
+  const all = [gift("page"), gift("brandOnly"), gift("onAmazon", { amazonLink })];
+  assert.deepEqual(ids(relatedGifts(all[0], all)), ["onAmazon", "brandOnly"]);
+  assert.deepEqual(ids(relatedGifts({ ...all[0], amazonLink }, all)), ["brandOnly", "onAmazon"]);
+});
+
+test("Claude Pro's pairs are only live gifts with an Amazon link, in the picked order", () => {
+  const amazonLink = "https://www.amazon.com/dp/B000000001";
+  const all = [gift("r620"), gift("r749", { amazonLink }), gift("r503"), gift("r1126", { amazonLink })];
+  assert.deepEqual(pairedGifts(all[0], all).map((p) => p.gift.id), ["r1126", "r749"]);
+  assert.deepEqual(pairedGifts(gift("r1"), all), []);
+});
+
+test("typed Baby, misspelled valentines, and holidays in other languages reach their occasion", () => {
+  for (const x of ["Baby", "baby gift", " baby "]) assert.equal(typedOccasionCode(x), "baby", x);
+  for (const x of ["my baby's birthday", "babysitter thank you"]) assert.notEqual(typedOccasionCode(x), "baby", x);
+  for (const x of ["Valintines", "Valentines day"]) assert.equal(typedOccasionCode(x), "anni", x);
+  for (const x of ["Saint-Nicolas", "Amigo oculto", "Sinterklaas"]) assert.equal(typedOccasionCode(x), "holi", x);
 });
 
 /* ---------------------------- buy links --------------------------- */

@@ -183,6 +183,11 @@ export const OCCASION_LABELS: Record<string, string> = {
  */
 const ONE_OCCASION_TAGS = ["Sympathy", "Get Well", "New Baby", "Holiday", "Farewell", "Bar/Bat Mitzvah"];
 
+/** True for a gift whose only occasion tag is one that rules out every other occasion. */
+export function isOneOccasionGift(gift: Gift): boolean {
+  return gift.occasions.length === 1 && exactCount(ONE_OCCASION_TAGS, gift.occasions) > 0;
+}
+
 /* ------------------------------------------------------------------ *
  * Budget tiers, used only for scoring (gift catalog stores numeric Price now).
  * The user's slider value AND the gift's annualized lower-bound price both
@@ -570,13 +575,7 @@ export function scoreGift(gift: Gift, answers: Answers): number {
 
   // Hard filter: a gift made for one occasion never shows as a thank you or a
   // birthday present (Dalia, 12/22/26).
-  if (
-    gift.occasions.length === 1 &&
-    exactCount(ONE_OCCASION_TAGS, gift.occasions) > 0 &&
-    exactCount(gift.occasions, [OCCASION_LABELS[answers.occasion ?? ""] ?? ""]) === 0
-  ) {
-    return -1;
-  }
+  if (isOneOccasionGift(gift) && exactCount(gift.occasions, [OCCASION_LABELS[answers.occasion ?? ""] ?? ""]) === 0) return -1;
 
   // Hard filter: Wedding shows only gifts hand-tagged for it, so a guest sees
   // registry-style gifts for the couple, never a snack box or a grocery gift

@@ -29,6 +29,8 @@ type CommonProps = {
    * onOpenDetails, and Cmd or Ctrl click opens the page in a new tab.
    */
   href?: string;
+  /** Where a tap on Buy is counted, when the card isn't in the results. */
+  buySource?: string;
   feedback?: FeedbackRecord;
   onReport?: (option: FeedbackOption, detail?: string) => void;
   onUndoReport?: () => void;
@@ -117,7 +119,7 @@ function clampLines(n: number): React.CSSProperties {
 }
 
 export function GiftCard(props: Props) {
-  const { gift, tone, saved, onToggleSave, isMobile, onOpenDetails, href, feedback, onReport, onUndoReport } = props;
+  const { gift, tone, saved, onToggleSave, isMobile, onOpenDetails, href, buySource, feedback, onReport, onUndoReport } = props;
   const hero = "hero" in props && props.hero === true;
   const badge = hero ? (props as { badge?: string }).badge : undefined;
   const [hovered, setHovered] = useState(false);
@@ -376,7 +378,7 @@ export function GiftCard(props: Props) {
         <Pillow
           tone={hero ? "coral" : "ink"}
           size={hero ? "md" : "sm"}
-          {...buyLinkProps(gift, buy.url, buy.destination, hero ? "hero_card" : "card")}
+          {...buyLinkProps(gift, buy.url, buy.destination, buySource ?? (hero ? "hero_card" : "card"))}
         >
           {hero ? "Buy gift →" : "Buy →"}
         </Pillow>

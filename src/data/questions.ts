@@ -240,7 +240,7 @@ const TYPED_OCCASION_ALIASES: { code: string; pattern: RegExp }[] = [
   // Grief comes first: "her mom died after surgery" must never bring up a get
   // well box, a holiday, or a farewell gift.
   { code: "sympathy", pattern: /\b(sympathy|condolences?|died|dying|death(?! by chocolate)|passed (away|on)|passing of|funeral|memorial(?! day)|bereave(d|ment)|grie(f|ving)|mourning|miscarriage|stillb(irth|orn)|in memory|loss of (?!\d|(a |his |her |their |my )?job|(some |the )?(weight|pounds|hair|hearing))|lost (his|her|their|my|a|an|our) (wife|husband|partner|spouse|mom|mother|mum|dad|father|parents?|son|daughter|child|baby|brother|sister|sibling|friend|grand\w+|aunt|uncle|cousin|dog|cat|pet|loved one))\b/i },
-  { code: "holi", pattern: /\b(christmas|xmas|x-mas|c?hanukk?ah|kwanzaa|diwali|eid|lunar new year|holidays?|secret santa|weihnachten|navidad|no[eë]l|natale|kerst(mis)?)\b/i },
+  { code: "holi", pattern: /\b(christmas|xmas|x-mas|c?hanukk?ah|kwanzaa|diwali|eid|lunar new year|holidays?|secret santa|weihnachten|navidad|no[eë]l|natale|kerst(mis)?|saint[\s-]?nicolas|sinterklaas|amigo (oculto|secreto|invisible))\b/i },
   // Hidden occasions: no quiz tile, only reached by typing them (see
   // HIDDEN_OCCASIONS in gifts.ts). Farewell comes before New Job so
   // "leaving my job" or "lost his job" never reads as a congratulations.
@@ -252,9 +252,10 @@ const TYPED_OCCASION_ALIASES: { code: string; pattern: RegExp }[] = [
   // "job well done" read as appreciation (Dalia, 11/24).
   { code: "appreciate", pattern: /\b(work anniversary|job well done|well done|great job|kudos|boss['’]?s? day|(mother|father|mom|dad|mum)['’]?s?['’]? day)\b/i },
   // Anniversary before Wedding, so "wedding anniversary" is an anniversary.
-  { code: "anni", pattern: /\b(anniversary|anniversaries|valentine['’]?s?( day)?)\b/i },
+  { code: "anni", pattern: /\b(anniversary|anniversaries|val[ei]ntine['’]?s?( day)?)\b/i },
   { code: "wed", pattern: /\b(weddings?|bridal|bride|groom|newlyweds?|engaged|engagement|elop(e|ed|ing|ement)|just married|honeymoon)\b/i },
-  { code: "baby", pattern: /\b(baby shower|new baby|newborn|gender reveal|sip and see|push present|expecting)\b/i },
+  // "Baby" typed on its own means a new baby; "our baby's birthday" doesn't.
+  { code: "baby", pattern: /\b(baby shower|new baby|newborn|gender reveal|sip and see|push present|expecting)\b|^\s*(a |the )?baby( gift| present)?\s*$/i },
   { code: "newjob", pattern: /\b(new job|first job|new gig|job offer|promotion|promoted|new role|new position)\b/i },
 ];
 
