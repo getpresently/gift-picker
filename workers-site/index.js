@@ -43,16 +43,24 @@ const PUBLIC_FIELDS = [...SLIM_FIELDS, "Age", "Type", "Interests", "Primary inte
                        "Occasion", "Gender", "Twin group", "Status", "Review status"];
 
 /**
- * The sheet's "Date updated" as YYYY-MM-DD, for the sitemap's lastmod, or null
- * when the cell is blank, isn't a date, or is in the future. A guessed date
- * would teach search engines to ignore the real ones, so there is no fallback.
+ * Stamps each row with `updated`, the day its page's content last changed, for
+ * the sitemap's lastmod. The sheet's own dates never leave through its public
+ * GET (Dalia, 11/24), so this compares each row with the copy the last refresh
+ * kept: a new or edited gift gets today, an unchanged one keeps its day. Gifts
+ * unchanged since this began have no day; a guessed date would teach search
+ * engines to ignore the real ones. With nothing to compare against (an empty
+ * or unreadable KV), nothing is stamped.
  */
-function updatedDay(row) {
-  const day = String(row["Date updated"] ?? "").match(/^(\d{4}-\d{2}-\d{2})(?:T|$)/)?.[1];
-  if (!day) return null;
-  const date = new Date(`${day}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) return null;
-  return day <= new Date().toISOString().slice(0, 10) ? day : null;
+function stampChanges(rows, before) {
+  const today = new Date().toISOString().slice(0, 10);
+  const old = new Map((before || []).map((r) => [r.row_id, r]));
+  if (!old.size) return;
+  for (const row of rows) {
+    const prev = old.get(row.row_id);
+    const same = prev && SLIM_FIELDS.every((k) => String(prev[k] ?? "") === String(row[k] ?? ""));
+    const day = same ? prev.updated : today;
+    if (day) row.updated = day;
+  }
 }
 
 const AMAZON_TAG = "dalia0f8-20";
@@ -262,12 +270,14 @@ async function refreshGifts() {
   const rows = all.filter(isLive).map((r) => {
     const slim = {};
     for (const k of SLIM_FIELDS) if (r[k] !== undefined && r[k] !== "") slim[k] = r[k];
-    // Only for the sitemap: not in SLIM_FIELDS, so it never reaches the public feed.
-    const updated = updatedDay(r);
-    if (updated) slim.updated = updated;
     return slim;
   });
   if (!rows.length) throw new Error("gifts fetch returned no live rows");
+  let before = null;
+  try {
+    before = (await GIFTS_CACHE.get(GIFTS_KEY, { type: "json" }))?.rows;
+  } catch (e) {}
+  stampChanges(rows, before);
   const publicRows = all.filter(isLive).map((r) => {
     const out = {};
     for (const k of PUBLIC_FIELDS) if (r[k] !== undefined && r[k] !== "") out[k] = r[k];
@@ -714,7 +724,7 @@ function buildSitemap(rows) {
   );
 }
 
-/** /sitemap.xml: static routes, the blog, and one entry per live gift with the day its sheet row last changed, prebuilt in KV. */
+/** /sitemap.xml: static routes, the blog, and one entry per live gift with the day its details last changed, prebuilt in KV. */
 async function serveSitemap(event) {
   let body = null;
   try {
