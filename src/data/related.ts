@@ -17,8 +17,9 @@ const overlap = (a: string[], b: string[]) => {
  * at most once. The gift's twins are left out: the page shows them in their
  * own row. A gift made for one occasion (a grief book, a newborn set) shows
  * only on the page of another gift made for that same occasion. On the page of
- * a gift that isn't sold on Amazon, gifts that are get a small nudge, since
- * they are the only way that page can earn.
+ * a gift that isn't sold on Amazon, gifts that are get a small nudge into the
+ * row and come first in it, since they are the only way that page can earn
+ * (Dalia, 12/28/26: "amazon gifts should go first").
  */
 export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
   const interests = gift.interests.filter((i) => !/^best sellers?$/i.test(i.trim()));
@@ -48,14 +49,16 @@ export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
     // One gift per brand, so the row never shows two near-identical picks.
     .filter((x, i, list) => list.findIndex((y) => norm(y.g.brand) === norm(x.g.brand)) === i)
     .slice(0, count)
+    .sort((a, b) => (canEarn ? 0 : Number(!!buyLinks(b.g).amazon) - Number(!!buyLinks(a.g).amazon)))
     .map((x) => x.g);
 }
 
 /**
  * Gifts for the same person, picked by hand and shown right under the page's
- * Buy button, in place of the "More gifts like this" row. Claude Pro gets more store clicks than any other gift and has no
- * Amazon link, so its row is for someone who works with Claude all day (Dalia,
- * 12/27/26). Add a page here once its picks have been chosen.
+ * Buy button, in place of the "More gifts like this" row. Claude Pro gets more
+ * store clicks than any other gift and has no Amazon link, so its row is for
+ * someone who works with Claude all day (Dalia, 12/27/26). Add a page here once
+ * its picks have been chosen.
  */
 const PAIRED_WITH: Record<string, { title: string; gifts: { id: string; title: string; note: string }[] }> = {
   r620: {

@@ -1,7 +1,8 @@
 import type { MouseEvent } from "react";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { LegalShell, linkStyle, paragraphStyle, sectionHeadingStyle } from "./Legal";
+import { LINK } from "./Blog";
+import { Heading, Lead, Text, TextPage } from "./TextPage";
 import { useGifts } from "../data/giftsApi";
 import { formatPostDate, parseInline } from "../data/posts";
 import { liveThanks, THANKS_INTRO, THANKS_UPDATED } from "../data/thanks";
@@ -22,38 +23,38 @@ export function ThanksPage() {
   };
 
   return (
-    <LegalShell title="Thanks" updated={formatPostDate(THANKS_UPDATED)}>
-      <p style={paragraphStyle}>{THANKS_INTRO}</p>
+    <TextPage title="Thanks" updated={formatPostDate(THANKS_UPDATED)}>
+      <Lead>{THANKS_INTRO}</Lead>
       {!loading &&
         sources.map((s) => (
           <section key={s.by}>
-            <h2 style={sectionHeadingStyle}>{s.by}</h2>
-            <p style={paragraphStyle}>
+            <Heading>{s.by}</Heading>
+            <Text>
               {parseInline(s.note).map((seg, i) =>
                 seg.href ? (
-                  <a key={i} href={seg.href} target="_blank" rel="noopener" style={linkStyle}>
+                  <a key={i} href={seg.href} target="_blank" rel="noopener" style={LINK}>
                     {seg.text}
                   </a>
                 ) : (
                   <span key={i}>{seg.text}</span>
                 ),
               )}
-            </p>
-            <p style={paragraphStyle}>
+            </Text>
+            <Text>
               Gifts:{" "}
               {s.gifts.map((g, i) => (
                 <span key={g.id}>
                   {i > 0 && (s.gifts.length > 2 ? ", " : " ")}
                   {i > 0 && i === s.gifts.length - 1 && "and "}
-                  <a href={`/gift/${g.id}`} onClick={openGift(g.id)} style={linkStyle}>
+                  <a href={`/gift/${g.id}`} onClick={openGift(g.id)} style={LINK}>
                     {g.label}
                   </a>
                 </span>
               ))}
               .
-            </p>
+            </Text>
           </section>
         ))}
-    </LegalShell>
+    </TextPage>
   );
 }

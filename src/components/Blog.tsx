@@ -30,7 +30,7 @@ const INK = "#231410";
 const ACCENT = "#C4477E";
 const DIM = "rgba(35,20,16,0.55)";
 
-const LINK: CSSProperties = { color: ACCENT, textDecoration: "underline", textUnderlineOffset: 3 };
+export const LINK: CSSProperties = { color: ACCENT, textDecoration: "underline", textUnderlineOffset: 3 };
 
 /** Live gifts by ID. `live` is null while loading or after a failed load, when links stay as written. */
 function useGiftIndex() {
@@ -95,7 +95,7 @@ function RichText({ text, live, slug }: { text: string; live: Set<string> | null
   );
 }
 
-/** Text styles for an article page: every blog post, and /about. */
+/** Text styles for an article page: every blog post, and the text pages (TextPage.tsx). */
 export function articleStyles(isMobile: boolean) {
   const text: CSSProperties = {
     fontFamily: SANS,
@@ -124,10 +124,11 @@ export function articleStyles(isMobile: boolean) {
     margin: isMobile ? "30px 0 12px" : "40px 0 14px",
   };
   const lead: CSSProperties = { ...text, fontSize: isMobile ? 18 : 20, lineHeight: 1.6, color: "rgba(35,20,16,0.78)" };
-  return { text, title, heading, lead, link: LINK };
+  const byline: CSSProperties = { fontFamily: SANS, fontSize: 13, color: DIM, marginBottom: isMobile ? 22 : 30 };
+  return { text, title, heading, lead, byline };
 }
 
-/** Header, glow, and footer shared by the index, the post pages, and /about (which has no store links to disclose). */
+/** Header, glow, and footer shared by the index, the post pages, and the text pages (which have no store links to disclose). */
 export function BlogShell({ children, disclosure = true }: { children: ReactNode; disclosure?: boolean }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -422,7 +423,7 @@ export function BlogPostView({
           >
             {post.title}
           </h1>
-          <div style={{ fontFamily: SANS, fontSize: 13, color: DIM, marginBottom: isMobile ? 22 : 30 }}>
+          <div style={styles.byline}>
             By GiftPicker · <time dateTime={post.published}>{formatPostDate(post.published)}</time>
             {post.updated && post.updated !== post.published && (
               <>
