@@ -483,9 +483,9 @@ const ALL_POSTS: Post[] = [
       },
       {
         kind: "p",
-        text: "For the friend who swears by their beauty sleep, Slip's [silk pillowcase](gift:r265) has an envelope closure and goes right in the washing machine. A light sleeper will appreciate the [Nodpod weighted sleep mask](gift:r1220), which rests gentle pressure on the eyes without a strap and blocks out the light. And if they hit snooze five times every morning, the [Hatch Restore 3](gift:r538) is a sunrise alarm, sound machine, and reading light in one, set up through the Hatch app.",
+        text: "For the friend who swears by their beauty sleep, Slip's [silk pillowcase](gift:r1215) feels cool and smooth, zips closed, and arrives in a gift box. A light sleeper will appreciate the [Nodpod weighted sleep mask](gift:r1220), which rests gentle pressure on the eyes without a strap and blocks out the light. And if they hit snooze five times every morning, the [Hatch Restore 3](gift:r538) is a sunrise alarm, sound machine, and reading light in one, set up through the Hatch app.",
       },
-      { kind: "gifts", ids: ["r265", "r1220", "r538"] },
+      { kind: "gifts", ids: ["r1215", "r1220", "r538"] },
 
       { kind: "h2", text: "For the outdoorsy one" },
       {
