@@ -53,7 +53,7 @@ export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
 
 /**
  * Gifts for the same person, picked by hand and shown right under the page's
- * Buy button. Claude Pro gets more store clicks than any other gift and has no
+ * Buy button, in place of the "More gifts like this" row. Claude Pro gets more store clicks than any other gift and has no
  * Amazon link, so its row is for someone who works with Claude all day (Dalia,
  * 12/27/26). Add a page here once its picks have been chosen.
  */

@@ -49,11 +49,11 @@ export function GiftPage() {
 
   const twins = useMemo(() => (gift ? twinsOf(gift, allGifts) : []), [gift, allGifts]);
   const pairs = useMemo(() => (gift ? pairedGifts(gift, allGifts) : []), [gift, allGifts]);
-  const related = useMemo(() => {
-    if (!gift) return [];
-    const paired = new Set(pairs.map((p) => p.gift.id));
-    return relatedGifts(gift, allGifts, 4 + pairs.length).filter((g) => !paired.has(g.id)).slice(0, 4);
-  }, [gift, allGifts, pairs]);
+  // One row per page: hand-picked pairs take the place of "More gifts like this".
+  const related = useMemo(
+    () => (gift && !pairs.length ? relatedGifts(gift, allGifts) : []),
+    [gift, allGifts, pairs],
+  );
   const featuredIn = useMemo(() => (gift ? postsFeaturing(gift.id) : []), [gift]);
   const saved = useSaved();
   const toggleSave = (id: string) => {
