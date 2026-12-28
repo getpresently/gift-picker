@@ -21,7 +21,7 @@ const PLACEMENTS: { v: Placement; title: string; price: string; body: string }[]
     title: "Editorial review",
     price: "Free",
     body:
-      "Our team reviews your product the same way we review every gift in the catalog. If it's a fit, we add it and match it to the shoppers it suits. Submitting doesn't guarantee a spot.",
+      "Our team reviews your product the same way we review every gift in the catalog. We accept about 2% of the brands that apply. If yours is a fit, we add it and match it to the shoppers it suits.",
   },
   {
     v: "sponsored",
