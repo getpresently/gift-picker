@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 
 const LINKS: { label: string; to: string }[] = [
+  { label: "About", to: "/about" },
   { label: "For brands", to: "/brands" },
   { label: "Thanks", to: "/thanks" },
   { label: "Privacy", to: "/privacy" },

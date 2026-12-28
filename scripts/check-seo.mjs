@@ -240,7 +240,7 @@ for (const post of P.POSTS) {
     const r = await get(path);
     report(`${path} is a 404 with noindex`, r.status === 404 && /noindex/.test(r.html) ? [] : [`status ${r.status}`]);
   }
-  for (const path of ["/", "/quiz", "/results", "/privacy", "/terms", "/thanks", "/brands", "/review", "/blog/", "/gift/r2"]) {
+  for (const path of ["/", "/quiz", "/results", "/about", "/privacy", "/terms", "/thanks", "/brands", "/review", "/blog/", "/gift/r2"]) {
     const r = await get(path);
     report(`${path} answers 200`, r.status === 200 ? [] : [`status ${r.status}`]);
   }

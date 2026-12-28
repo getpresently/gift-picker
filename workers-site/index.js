@@ -105,7 +105,7 @@ async function handleEvent(event) {
     return proxyGiftSwap(event.request, url, swapPath);
   }
 
-  // Dynamic sitemap: /, /quiz, /brands, /thanks, /gift-swap, the blog, plus one URL per live gift.
+  // Dynamic sitemap: /, /quiz, /about, /brands, /thanks, /gift-swap, the blog, plus one URL per live gift.
   if (url.pathname === "/sitemap.xml") {
     return serveSitemap(event);
   }
@@ -638,6 +638,12 @@ const STATIC_PAGES = {
     body:
       "Brands can submit a product for a free editorial review. Our team reviews it the same way we review every gift in the catalog, and if it fits, we add it and match it to the shoppers it suits. Approved products can also be promoted with a sponsored placement, which is always labeled and only appears for shoppers whose answers it fits.",
   },
+  "/about": {
+    title: "About us · GiftPicker",
+    description: "Who runs GiftPicker, how we choose the gifts, how we make money, and how to reach us.",
+    body:
+      "GiftPicker is a free gift finder. You answer five quick questions about the person you're shopping for, and we show you gifts that suit them, with a price and a link to buy each one. It began in 2021 as a side project by a team of interns at Presently, and we rebuilt it in 2026 with a much bigger catalog. Our team picks every gift by hand, from more than 800 brands. Some of our links pay us a commission when you buy, at no extra cost to you, and sponsored placements are always labeled. Questions? Email hello@giftpicker.io.",
+  },
   "/privacy": {
     title: "Privacy Policy · GiftPicker",
     description: "How GiftPicker handles your data: no account, no selling of personal information, and minimal analytics.",
@@ -710,7 +716,7 @@ async function prerenderStaticPage(response, path, page) {
 
 function buildSitemap(rows) {
   const postDate = (p) => p.updated || p.published;
-  const urls = [{ loc: `${SITE_ORIGIN}/` }, { loc: `${SITE_ORIGIN}/quiz` }, { loc: `${SITE_ORIGIN}/brands` }, { loc: `${SITE_ORIGIN}/thanks` }, { loc: `${SITE_ORIGIN}/gift-swap` }, { loc: `${SITE_ORIGIN}/gift-swap/faq` }]
+  const urls = [{ loc: `${SITE_ORIGIN}/` }, { loc: `${SITE_ORIGIN}/quiz` }, { loc: `${SITE_ORIGIN}/about` }, { loc: `${SITE_ORIGIN}/brands` }, { loc: `${SITE_ORIGIN}/thanks` }, { loc: `${SITE_ORIGIN}/gift-swap` }, { loc: `${SITE_ORIGIN}/gift-swap/faq` }]
     .concat(POSTS.length ? [{ loc: `${SITE_ORIGIN}/blog`, lastmod: POSTS.map(postDate).sort().pop() }] : [])
     .concat(POSTS.map((p) => ({ loc: `${SITE_ORIGIN}/blog/${p.slug}`, lastmod: postDate(p) })))
     .concat((rows || []).map((g) => ({ loc: `${SITE_ORIGIN}/gift/${g.row_id}`, lastmod: g.updated })));
@@ -818,7 +824,7 @@ function inlineHtml(text, live) {
 
 // Paths with a page in src/App.tsx (the home page, quiz, results, gift pages,
 // info pages, the blog, and the review tool). Keep in step with App.tsx.
-const APP_ROUTE = /^\/(?:quiz|results|privacy|terms|thanks|brands|review|blog(?:\/[^/]+)?|gift\/[^/]+)?\/?$/;
+const APP_ROUTE = /^\/(?:quiz|results|about|privacy|terms|thanks|brands|review|blog(?:\/[^/]+)?|gift\/[^/]+)?\/?$/;
 
 /** The SPA shell with a 404 status, a noindex tag, and the given title. */
 async function notFoundPage(response, title) {

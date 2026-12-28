@@ -8,6 +8,7 @@ import {
 import { BlogIndex, BlogPostPage } from "./components/Blog";
 import { BrandsPage } from "./components/Brands";
 import { GiftPage } from "./components/GiftPage";
+import { AboutPage } from "./components/About";
 import { PrivacyPage, TermsPage } from "./components/Legal";
 import { ThanksPage } from "./components/Thanks";
 import { Review } from "./components/Review";
@@ -46,6 +47,7 @@ function App(): JSX.Element {
           {/* Shareable, crawler-indexable page per gift. The worker
               prerenders meta + static content for these URLs. */}
           <Route path="/gift/:giftId" element={<GiftPage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/thanks" element={<ThanksPage />} />
