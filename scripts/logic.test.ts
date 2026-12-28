@@ -136,10 +136,10 @@ test("a gift made for one occasion is suggested only next to one made for the sa
   assert.ok(ids(relatedGifts(all[1], all)).includes("chime"));
 });
 
-test("a page that can't earn puts gifts sold on Amazon first when the match is equal", () => {
+test("being sold on Amazon doesn't change the order of related gifts", () => {
   const amazonLink = "https://www.amazon.com/dp/B000000001";
   const all = [gift("page"), gift("brandOnly"), gift("onAmazon", { amazonLink })];
-  assert.deepEqual(ids(relatedGifts(all[0], all)), ["onAmazon", "brandOnly"]);
+  assert.deepEqual(ids(relatedGifts(all[0], all)), ["brandOnly", "onAmazon"]);
   assert.deepEqual(ids(relatedGifts({ ...all[0], amazonLink }, all)), ["brandOnly", "onAmazon"]);
 });
 
