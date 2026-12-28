@@ -40,62 +40,6 @@ function Star({ size = 14 }: { size?: number }) {
   );
 }
 
-/** A quiet tinted card with one line and a cream button, for links beside the quiz. */
-function SideCard({ id, label, text, cta, href, onClick, isMobile }: {
-  id: string;
-  label: string;
-  text: string;
-  cta: string;
-  href: string;
-  onClick: () => void;
-  isMobile: boolean;
-}) {
-  return (
-    <section
-      id={id}
-      style={{
-        padding: isMobile ? "22px 20px" : "26px 28px",
-        borderRadius: 22,
-        background: "rgba(196,71,126,0.07)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        justifyContent: "space-between",
-        gap: 16,
-      }}
-    >
-      <div>
-        <div
-          style={{
-            fontFamily: "Geist, sans-serif",
-            fontSize: 12,
-            letterSpacing: "0.14em",
-            textTransform: "uppercase",
-            color: "rgba(35,20,16,0.55)",
-            marginBottom: 6,
-          }}
-        >
-          {label}
-        </div>
-        <div
-          style={{
-            fontFamily: '"Instrument Serif", serif',
-            fontSize: isMobile ? 22 : 26,
-            lineHeight: 1.2,
-            color: "#231410",
-            textWrap: "balance" as never,
-          }}
-        >
-          {text}
-        </div>
-      </div>
-      <Pillow tone="cream" size="md" href={href} onClick={onClick} style={{ flexShrink: 0 }}>
-        {cta}
-      </Pillow>
-    </section>
-  );
-}
-
 export function Landing() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -308,6 +252,91 @@ export function Landing() {
             <TestimonialCarousel isMobile={isMobile} />
           </section>
 
+          {/* Gift swap: GiftSwapper, our Secret Santa and White Elephant app (served at /gift-swap). */}
+          <section
+            id="gift-swap"
+            style={{
+              marginTop: isMobile ? 64 : 96,
+              padding: isMobile ? "28px 22px 0" : "40px 48px",
+              borderRadius: 28,
+              background: "#FBE0D6",
+              display: "flex",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: "center",
+              gap: isMobile ? 8 : 40,
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ flex: "1 1 0" }}>
+              <div
+                style={{
+                  fontFamily: "Geist, sans-serif",
+                  fontSize: 12,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "rgba(35,20,16,0.55)",
+                  marginBottom: 10,
+                }}
+              >
+                New: Gift swap
+              </div>
+              <h2
+                style={{
+                  fontFamily: '"Instrument Serif", serif',
+                  fontSize: isMobile ? 34 : 48,
+                  lineHeight: 1.05,
+                  letterSpacing: "-0.02em",
+                  color: "#231410",
+                  margin: "0 0 14px",
+                  fontWeight: 400,
+                }}
+              >
+                Doing Secret Santa this year?
+              </h2>
+              <p
+                style={{
+                  fontFamily: "Geist, sans-serif",
+                  fontSize: isMobile ? 16 : 18,
+                  lineHeight: 1.5,
+                  color: "rgba(35,20,16,0.72)",
+                  margin: "0 0 24px",
+                  maxWidth: 480,
+                }}
+              >
+                GiftSwapper pairs people who share interests and gives everyone gift ideas for their person. Play Secret Santa
+                or White Elephant with your family, friends, or coworkers.
+              </p>
+              <Pillow
+                tone="coral"
+                size="md"
+                href="/gift-swap"
+                onClick={() => {
+                  track("gift_swap_click", { from: "home" });
+                  // A full page load: /gift-swap is served by the worker from the swap app.
+                  window.location.assign("/gift-swap");
+                }}
+              >
+                Start a gift swap →
+              </Pillow>
+            </div>
+            <img
+              src="/gift-swap-arms.svg"
+              alt=""
+              width={390}
+              height={270}
+              loading="lazy"
+              style={{
+                flex: "0 0 auto",
+                width: isMobile ? "100%" : 360,
+                height: "auto",
+                maxWidth: 420,
+                // The arms reach in from both sides; fade them there so they trail off instead of stopping at the image edge.
+                maskImage: "linear-gradient(to right, transparent, #000 18%, #000 82%, transparent)",
+                WebkitMaskImage: "linear-gradient(to right, transparent, #000 18%, #000 82%, transparent)",
+              }}
+            />
+          </section>
+
           {/* Closing CTA */}
           <section style={{ marginTop: isMobile ? 64 : 96, textAlign: "center" }}>
             <h2
@@ -328,38 +357,49 @@ export function Landing() {
             <Pillow tone="coral" size="lg" href="/quiz" onClick={goStart}>Take the quiz →</Pillow>
           </section>
 
-          {/* Two quiet ways off the main path: GiftSwapper and the brand submission form */}
-          <div
+          {/* For brands */}
+          <section
+            id="brands-cta"
             style={{
               marginTop: isMobile ? 48 : 72,
-              display: "grid",
-              gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
-              gap: isMobile ? 14 : 20,
+              padding: isMobile ? "22px 20px" : "24px 32px",
+              borderRadius: 22,
+              background: "rgba(196,71,126,0.07)",
+              display: "flex",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: isMobile ? "flex-start" : "center",
+              justifyContent: "space-between",
+              gap: isMobile ? 16 : 24,
             }}
           >
-            <SideCard
-              id="gift-swap"
-              label="Gift swaps"
-              text="Planning a gift swap? Let GiftSwapper draw the names."
-              cta="Try GiftSwapper →"
-              href="/gift-swap"
-              onClick={() => {
-                track("gift_swap_click", { from: "home" });
-                // A full page load: /gift-swap is served by the worker from the swap app.
-                window.location.assign("/gift-swap");
-              }}
-              isMobile={isMobile}
-            />
-            <SideCard
-              id="brands-cta"
-              label="For brands"
-              text="Make something people love to give? Submit it for review."
-              cta="Submit a product →"
-              href="/brands"
-              onClick={() => navigate("/brands")}
-              isMobile={isMobile}
-            />
-          </div>
+            <div>
+              <div
+                style={{
+                  fontFamily: "Geist, sans-serif",
+                  fontSize: 12,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "rgba(35,20,16,0.55)",
+                  marginBottom: 6,
+                }}
+              >
+                For brands
+              </div>
+              <div
+                style={{
+                  fontFamily: '"Instrument Serif", serif',
+                  fontSize: isMobile ? 22 : 26,
+                  lineHeight: 1.2,
+                  color: "#231410",
+                }}
+              >
+                Make something people love to give? Submit it for review.
+              </div>
+            </div>
+            <Pillow tone="cream" size="md" href="/brands" onClick={() => navigate("/brands")} style={{ flexShrink: 0 }}>
+              Submit a product →
+            </Pillow>
+          </section>
 
           <HomeGuides />
 
