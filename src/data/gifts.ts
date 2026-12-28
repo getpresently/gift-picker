@@ -372,13 +372,13 @@ function scoreBudget(gift: Gift, answers: Answers): number {
   }
   // Inside the range, points follow how much of the budget the gift uses
   // (a range counts its top, capped at the budget): a third or more → 10,
-  // a sixth to a third → 7, less → 4. Enough to reorder close calls, never
-  // enough to outrank a gift that matches more of the shopper's interests.
+  // a sixth to a third → 9, less → 7. Kept light on purpose: a wide budget
+  // doesn't mean the shopper wants to spend more (Dalia, 12/28/26).
   if (gift.priceOpen) return 10;
   const share = Math.min(Math.max(gift.price, gift.priceMax ?? 0), answers.budget) / answers.budget;
   if (share >= 1 / 3) return 10;
-  if (share >= 1 / 6) return 7;
-  return 4;
+  if (share >= 1 / 6) return 9;
+  return 7;
 }
 
 /** Interest coverage (hits / picks) pro-rated to 40 pts max, the dominant signal. */
@@ -624,7 +624,7 @@ export function scoreGift(gift: Gift, answers: Answers): number {
 
 /* ------------------------------------------------------------------ *
  * Tiebreakers for equal scores: 1) more interest matches, 2) Best
- * Sellers, 3) price closest to the budget
+ * Sellers, 3) a steady shuffle with a light lean toward the budget
  * ------------------------------------------------------------------ */
 
 function isBestSeller(gift: Gift): boolean {
@@ -633,9 +633,8 @@ function isBestSeller(gift: Gift): boolean {
 
 /**
  * How close the gift's price sits to the user's budget, from 0 to 1. Used
- * only as the last tiebreaker, so among equally scored gifts one priced
- * near the budget comes before a much cheaper one, without changing any
- * displayed score or which gifts qualify.
+ * only for the lean in tieOrder, so it never changes a displayed score or
+ * which gifts qualify.
  *   - At or under budget: price / budget ($30 on a $120 budget = 0.25).
  *     Ranged prices use the top of the range up to the budget, so an $85
  *     to $175 range on a $120 budget, an open "$X+" price, or a "Your
@@ -652,6 +651,20 @@ function budgetFit(gift: Gift, answers: Answers): number {
   if (gift.priceOpen) return 1;
   const top = gift.priceMax !== null && gift.priceMax > gift.price ? Math.min(gift.priceMax, budget) : gift.price;
   return top / budget;
+}
+
+/** How far price leans a tie: 0 would ignore it, and a large number would always put the pricier gift first. */
+const PRICE_LEAN = 0.5;
+
+/**
+ * Order among gifts that tie on everything else: a shuffle that stays the same
+ * for the same person and interests, leaning toward gifts that use more of the
+ * budget. The lean is light on purpose. A wide budget doesn't mean the shopper
+ * wants to spend more (Dalia, 12/28/26).
+ */
+function tieOrder(gift: Gift, answers: Answers): number {
+  const shuffle = (fnv1a(`${twinSeed(answers)}|${gift.id}`) % 1e6) / 1e6;
+  return shuffle + PRICE_LEAN * budgetFit(gift, answers);
 }
 
 /**
@@ -759,14 +772,14 @@ function spreadOut<T extends { gift: Gift; score: number }>(list: T[], catalog: 
  * gifts carry their 0–100 `matchScore` for display in the UI.
  */
 export function rankGifts(gifts: Gift[], answers: Answers): RankedGift[] {
-  type Scored = { gift: Gift; score: number; interestHits: number; bestSeller: boolean; budgetFit: number };
+  type Scored = { gift: Gift; score: number; interestHits: number; bestSeller: boolean; tieOrder: number };
   const scored: Scored[] = gifts
     .map((g) => ({
       gift: g,
       score: scoreGift(g, answers),
       interestHits: interestMatchCount(g, answers),
       bestSeller: isBestSeller(g),
-      budgetFit: budgetFit(g, answers),
+      tieOrder: tieOrder(g, answers),
     }))
     .filter((s) => s.score >= 0);
 
@@ -774,7 +787,7 @@ export function rankGifts(gifts: Gift[], answers: Answers): RankedGift[] {
     if (b.score !== a.score) return b.score - a.score;
     if (b.interestHits !== a.interestHits) return b.interestHits - a.interestHits;
     if (a.bestSeller !== b.bestSeller) return a.bestSeller ? -1 : 1;
-    return b.budgetFit - a.budgetFit;
+    return b.tieOrder - a.tieOrder;
   };
 
   const finalize = (list: Scored[]): RankedGift[] =>

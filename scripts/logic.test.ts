@@ -143,6 +143,13 @@ test("a page that can't earn puts gifts sold on Amazon first when the match is e
   assert.deepEqual(ids(relatedGifts({ ...all[0], amazonLink }, all)), ["brandOnly", "onAmazon"]);
 });
 
+test("a page that can't earn shows its Amazon gifts first even when another gift matches better", () => {
+  const amazonLink = "https://www.amazon.com/dp/B000000001";
+  const page = gift("page", { interests: ["Cooking", "Travel"] });
+  const all = [page, gift("better", { interests: ["Cooking", "Travel"] }), gift("onAmazon", { interests: ["Cooking"], amazonLink })];
+  assert.deepEqual(ids(relatedGifts(page, all)), ["onAmazon", "better"]);
+});
+
 test("Claude Pro's pairs are only live gifts with an Amazon link, in the picked order", () => {
   const amazonLink = "https://www.amazon.com/dp/B000000001";
   const all = [gift("r620"), gift("r1126", { amazonLink }), gift("r847"), gift("r459", { amazonLink })];
@@ -259,6 +266,18 @@ test("strong matches stand alone at 10 or more; 6 to 9 are topped up to 10 with 
   assert.equal(weakShown(9), 1);
   assert.equal(weakShown(6), 4);
   assert.equal(weakShown(5), 20, "with 5 or fewer strong ones every fair match shows");
+});
+
+test("price leans results lightly: a few points at most, and a tie isn't always won by the pricier gift", () => {
+  const wide: Answers = { recipient: "friend", age: "adult", interests: ["cooking"], budget: 500 };
+  const gap = scoreGift(gift("a", { price: 450 }), wide) - scoreGift(gift("b", { price: 20 }), wide);
+  assert.ok(gap > 0 && gap <= 3, `gap of ${gap}`);
+  let pricierFirst = 0;
+  for (let i = 0; i < 400; i++) {
+    const pair = [gift(`low${i}`, { price: 170 }), gift(`high${i}`, { price: 480 })];
+    if (rankGifts(pair, wide)[0].price === 480) pricierFirst++;
+  }
+  assert.ok(pricierFirst > 220 && pricierFirst < 340, `pricier gift first in ${pricierFirst} of 400 ties`);
 });
 
 test("rankGifts returns live, in-budget gifts best first", () => {
