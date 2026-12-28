@@ -16,11 +16,14 @@ const overlap = (a: string[], b: string[]) => {
  * rather than near-copies of the gift on the page, and each brand appears
  * at most once. The gift's twins are left out: the page shows them in their
  * own row. A gift made for one occasion (a grief book, a newborn set) shows
- * only on the page of another gift made for that same occasion.
+ * only on the page of another gift made for that same occasion. On the page of
+ * a gift that isn't sold on Amazon, gifts that are get a small nudge, since
+ * they are the only way that page can earn.
  */
 export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
   const interests = gift.interests.filter((i) => !/^best sellers?$/i.test(i.trim()));
   const type = productType(gift.name, gift.description);
+  const canEarn = !!buyLinks(gift).amazon;
   return all
     .filter((g) => g.id !== gift.id && (!g.status || g.status.trim() === "Live"))
     .filter((g) => !(gift.twinGroup && g.twinGroup === gift.twinGroup))
@@ -37,6 +40,7 @@ export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
       }
       if (type && productType(g.name, g.description) === type) score -= 4;
       if (norm(g.brand) === norm(gift.brand)) score -= 1;
+      if (!canEarn && buyLinks(g).amazon) score += 1.5;
       return { g, score, sharedInterests };
     })
     .filter((x) => x.sharedInterests > 0)
@@ -49,10 +53,9 @@ export function relatedGifts(gift: Gift, all: Gift[], count = 4): Gift[] {
 
 /**
  * Gifts for the same person, picked by hand and shown right under the page's
- * Buy button, in place of the "More gifts like this" row. Claude Pro gets more
- * store clicks than any other gift and has no Amazon link, so its row is for
- * someone who works with Claude all day (Dalia, 12/27/26). Add a page here once
- * its picks have been chosen.
+ * Buy button, in place of the "More gifts like this" row. Claude Pro gets more store clicks than any other gift and has no
+ * Amazon link, so its row is for someone who works with Claude all day (Dalia,
+ * 12/27/26). Add a page here once its picks have been chosen.
  */
 const PAIRED_WITH: Record<string, { title: string; gifts: { id: string; title: string; note: string }[] }> = {
   r620: {
