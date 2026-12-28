@@ -1,7 +1,7 @@
 import { Pillow } from "./Pillow";
 import { track } from "../../data/analytics";
 
-/** Retires itself after Christmas, with the homepage top bar; Secret Santa season is over by then. */
+/** Retires itself after Christmas; Secret Santa season is over by then. */
 const SHOW_UNTIL = "2026-12-26";
 
 /**
