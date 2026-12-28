@@ -640,9 +640,9 @@ const STATIC_PAGES = {
   },
   "/about": {
     title: "About us · GiftPicker",
-    description: "Who runs GiftPicker, how we choose the gifts, how we make money, and how to reach us.",
+    description: "Who runs GiftPicker, how it started, how we choose the gifts, and how to reach us.",
     body:
-      "GiftPicker is a free gift finder. You answer five quick questions about the person you're shopping for, and we show you gifts that suit them, with a price and a link to buy each one. It began in 2021 as a side project by a team of interns at Presently, and we rebuilt it in 2026 with a much bigger catalog. Our team picks every gift by hand, from more than 800 brands. Some of our links pay us a commission when you buy, at no extra cost to you, and sponsored placements are always labeled. Questions? Email hello@giftpicker.io.",
+      "GiftPicker is a free gift finder. You answer five quick questions about the person you're shopping for, and we show you gifts that suit them, with a price and a link to buy each one. It began in 2021 as a side project by a team of interns at Presently, and we rebuilt it in 2026 with a much bigger catalog. Our team picks every gift by hand, from more than 800 brands. Questions? Email hello@giftpicker.io.",
   },
   "/privacy": {
     title: "Privacy Policy · GiftPicker",

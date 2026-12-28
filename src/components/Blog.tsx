@@ -42,7 +42,7 @@ function useGiftIndex() {
 }
 
 /** A real link (crawlable, opens in a new tab with a modifier key) that routes in-app on a plain click. */
-function AppLink({ to, children, style, onClick }: { to: string; children: ReactNode; style?: CSSProperties; onClick?: () => void }) {
+export function AppLink({ to, children, style, onClick }: { to: string; children: ReactNode; style?: CSSProperties; onClick?: () => void }) {
   const navigate = useNavigate();
   const go = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -95,8 +95,40 @@ function RichText({ text, live, slug }: { text: string; live: Set<string> | null
   );
 }
 
-/** Header, glow, and footer shared by the index and the post pages. */
-function BlogShell({ children }: { children: ReactNode }) {
+/** Text styles for an article page: every blog post, and /about. */
+export function articleStyles(isMobile: boolean) {
+  const text: CSSProperties = {
+    fontFamily: SANS,
+    fontSize: isMobile ? 16 : 17,
+    lineHeight: 1.7,
+    color: "rgba(35,20,16,0.8)",
+    margin: "0 0 18px",
+  };
+  const title: CSSProperties = {
+    fontFamily: SERIF,
+    fontWeight: 400,
+    fontSize: isMobile ? 38 : 54,
+    lineHeight: 1.06,
+    letterSpacing: "-0.02em",
+    color: INK,
+    margin: isMobile ? "16px 0 12px" : "20px 0 14px",
+    textWrap: "balance" as never,
+  };
+  const heading: CSSProperties = {
+    fontFamily: SERIF,
+    fontWeight: 400,
+    fontSize: isMobile ? 28 : 34,
+    lineHeight: 1.12,
+    letterSpacing: "-0.015em",
+    color: INK,
+    margin: isMobile ? "30px 0 12px" : "40px 0 14px",
+  };
+  const lead: CSSProperties = { ...text, fontSize: isMobile ? 18 : 20, lineHeight: 1.6, color: "rgba(35,20,16,0.78)" };
+  return { text, title, heading, lead, link: LINK };
+}
+
+/** Header, glow, and footer shared by the index, the post pages, and /about (which has no store links to disclose). */
+export function BlogShell({ children, disclosure = true }: { children: ReactNode; disclosure?: boolean }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   return (
@@ -137,7 +169,7 @@ function BlogShell({ children }: { children: ReactNode }) {
           >
             <FooterBrand />
             <FooterLinks />
-            <AffiliateDisclosure />
+            {disclosure && <AffiliateDisclosure />}
           </footer>
         </div>
       </div>
@@ -374,13 +406,8 @@ export function BlogPostView({
     );
   }
 
-  const text: CSSProperties = {
-    fontFamily: SANS,
-    fontSize: isMobile ? 16 : 17,
-    lineHeight: 1.7,
-    color: "rgba(35,20,16,0.8)",
-    margin: "0 0 18px",
-  };
+  const styles = articleStyles(isMobile);
+  const { text } = styles;
   const others = relatedPosts(post);
 
   return (
@@ -391,16 +418,7 @@ export function BlogPostView({
             ← All gift guides
           </AppLink>
           <h1
-            style={{
-              fontFamily: SERIF,
-              fontWeight: 400,
-              fontSize: isMobile ? 38 : 54,
-              lineHeight: 1.06,
-              letterSpacing: "-0.02em",
-              color: INK,
-              margin: isMobile ? "16px 0 12px" : "20px 0 14px",
-              textWrap: "balance" as never,
-            }}
+            style={styles.title}
           >
             {post.title}
           </h1>
@@ -437,7 +455,7 @@ export function BlogPostView({
         )}
         <div style={{ maxWidth: 680, margin: "0 auto" }}>
           {post.intro.map((p, i) => (
-            <p key={i} style={{ ...text, fontSize: isMobile ? 18 : 20, lineHeight: 1.6, color: "rgba(35,20,16,0.78)" }}>
+            <p key={i} style={styles.lead}>
               <RichText text={p} live={live} slug={post.slug} />
             </p>
           ))}
@@ -466,15 +484,7 @@ export function BlogPostView({
             <div key={i} style={{ maxWidth: 680, margin: "0 auto" }}>
               {b.kind === "h2" && (
                 <h2
-                  style={{
-                    fontFamily: SERIF,
-                    fontWeight: 400,
-                    fontSize: isMobile ? 28 : 34,
-                    lineHeight: 1.12,
-                    letterSpacing: "-0.015em",
-                    color: INK,
-                    margin: isMobile ? "30px 0 12px" : "40px 0 14px",
-                  }}
+                  style={styles.heading}
                 >
                   {b.text}
                 </h2>
