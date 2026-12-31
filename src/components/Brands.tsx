@@ -21,14 +21,14 @@ const PLACEMENTS: { v: Placement; title: string; price: string; body: string }[]
     title: "Editorial review",
     price: "Free",
     body:
-      "Our team reviews your product the same way we review every gift in the catalog. We accept about 2% of the brands that apply. If yours is a fit, we add it and match it to the shoppers it suits.",
+      "Our team reviews your product the same way we review every gift in the catalog. Reviews take 2 to 4 weeks, and we accept about 1% of the brands that apply. If yours is a fit, we add it and match it to the shoppers it suits.",
   },
   {
     v: "sponsored",
     title: "Sponsored placement",
     price: "$99 for 1 year",
     body:
-      "Once a product passes review, sponsored placement gives it more visibility in the results it matches for a full year. Sponsored gifts are always labeled and only appear for shoppers whose answers they fit.",
+      "We review your product within 48 hours. If it passes, it gets a sponsored placement for a full year, with more visibility in the results it matches. Sponsored gifts are always labeled and only appear for shoppers whose answers they fit.",
   },
 ];
 
@@ -229,7 +229,8 @@ export function BrandsPage() {
                   Thanks, we have it.
                 </h2>
                 <p style={{ fontFamily: SANS, fontSize: 15, lineHeight: 1.6, color: "rgba(35,20,16,0.68)", margin: "10px auto 0", maxWidth: 440 }}>
-                  We'll review {form.product.trim() || "your product"} and reply to {form.email.trim() || "you"}.
+                  We'll review {form.product.trim() || "your product"} {placement === "sponsored" ? "within 48 hours" : "in the next 2 to 4 weeks"} and
+                  reply to {form.email.trim() || "you"}.
                 </p>
                 <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 24, flexWrap: "wrap" }}>
                   <Pillow tone="cream" size="md" onClick={reset}>

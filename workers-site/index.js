@@ -634,9 +634,9 @@ const STATIC_PAGES = {
   "/brands": {
     title: "For brands: submit a gift for review · GiftPicker",
     description:
-      "Submit your product to GiftPicker's hand-curated gift catalog for a free editorial review, or ask about a clearly labeled sponsored placement.",
+      "Submit your product to GiftPicker's hand-curated gift catalog for a free editorial review, or apply for a clearly labeled sponsored placement with a 48-hour review.",
     body:
-      "Brands can submit a product for a free editorial review. Our team reviews it the same way we review every gift in the catalog, and if it fits, we add it and match it to the shoppers it suits. Approved products can also be promoted with a sponsored placement, which is always labeled and only appears for shoppers whose answers it fits.",
+      "Brands can submit a product for a free editorial review, which takes 2 to 4 weeks. Our team reviews it the same way we review every gift in the catalog, and if it fits, we add it and match it to the shoppers it suits. We accept about 1% of the brands that apply. Brands can also apply for a sponsored placement: we review the product within 48 hours, and if it passes, it gets more visibility for a full year in the results it matches. Sponsored gifts are always labeled and only appear for shoppers whose answers they fit.",
   },
   "/about": {
     title: "About us · GiftPicker",

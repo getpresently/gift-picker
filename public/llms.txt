@@ -20,7 +20,7 @@ Every gift has a permanent, indexable page at https://giftpicker.io/gift/{id} (a
 
 - [Home](https://giftpicker.io/): product overview and quiz entry point.
 - [Quiz](https://giftpicker.io/quiz): the five-question gift finder quiz.
-- [For brands](https://giftpicker.io/brands): how brands submit a product for free editorial review or request a sponsored placement. Sponsored gifts pass the same review, only appear in results they match, and are always labeled.
+- [For brands](https://giftpicker.io/brands): how brands submit a product for a free editorial review (2 to 4 weeks) or apply for a sponsored placement (reviewed within 48 hours). Sponsored gifts pass the same review, only appear in results they match, and are always labeled.
 - [Gift guides](https://giftpicker.io/blog): the GiftPicker blog, practical gift guides that link to the gifts they recommend.
 - [Sitemap](https://giftpicker.io/sitemap.xml): every indexable page, meaning the home page, the blog and each post, and every live gift page.
 

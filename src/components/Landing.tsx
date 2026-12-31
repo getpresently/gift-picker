@@ -291,7 +291,7 @@ export function Landing() {
                   fontWeight: 400,
                 }}
               >
-                Doing Secret Santa this year?
+                Planning a gift swap?
               </h2>
               <p
                 style={{
